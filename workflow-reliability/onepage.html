@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>What I think we should do about our workflows</title>
+<meta name="description" content="A one-page, plain-language decision note on workflow reliability.">
+<style>
+:root{
+  --paper:#fbf6ea;--ink:#1b1712;--ink2:#3d362b;--muted:#6d6252;--line:#d9cdb8;
+  --accent:#b4441f;--accent-soft:#f4e2d6;--teal:#155b54;--cream:#fffdf7;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Code",Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e2d3;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.page{max-width:1000px;margin:26px auto;background:var(--paper);padding:34px 44px 30px;border-top:7px solid var(--ink);box-shadow:0 18px 50px rgba(27,23,18,.14)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:6px}
+.meta{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.7}
+.meta b{color:var(--ink);letter-spacing:.04em}
+.print{font:inherit;font-size:.74rem;background:transparent;border:1px solid var(--line);color:var(--ink2);padding:5px 10px;cursor:pointer}
+.print:hover{border-color:var(--ink)}
+h1{font-family:var(--serif);font-size:clamp(1.9rem,4.2vw,2.8rem);line-height:1.06;letter-spacing:-.02em;margin:10px 0 8px;max-width:20ch}
+h1 em{font-style:italic;color:var(--accent)}
+.dek{font-family:var(--serif);font-size:1.08rem;color:var(--ink2);margin:0 0 18px;max-width:68ch}
+p{margin:0 0 .8em}
+.intro{max-width:72ch}
+.intro b{background:linear-gradient(transparent 62%,var(--accent-soft) 62%);padding:0 2px}
+.decision{border:1px solid var(--ink);background:var(--cream);padding:16px 18px;margin:16px 0 12px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.decision .label{font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:4px}
+.decision h2{font-family:var(--serif);font-size:clamp(1.2rem,2.4vw,1.55rem);line-height:1.22;margin:0;max-width:38ch}
+.decision h2 span{color:var(--accent)}
+.decision .aside{font-size:.78rem;color:var(--muted);max-width:24ch;border-left:1px solid var(--line);padding-left:16px}
+.decision .aside b{color:var(--ink)}
+.names{font-size:.78rem;color:var(--muted);margin:0 0 18px}
+.names b{color:var(--ink2)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:30px;border-top:1px solid var(--line);padding-top:16px}
+h3{font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin:0 0 8px;font-weight:700}
+ol.find{margin:0;padding:0;list-style:none;counter-reset:f}
+ol.find li{position:relative;padding-left:28px;margin:0 0 11px;font-size:.92rem;color:var(--ink2)}
+ol.find li:before{counter-increment:f;content:counter(f);position:absolute;left:0;top:1px;font-family:var(--mono);font-size:.72rem;color:var(--accent);border:1px solid var(--line);width:19px;height:19px;line-height:18px;text-align:center}
+ul.impact{margin:0;padding:0;list-style:none}
+ul.impact li{position:relative;padding-left:18px;margin:0 0 8px;font-size:.92rem}
+ul.impact li:before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;background:var(--accent)}
+.impact .after{font-size:.82rem;color:var(--muted);margin-top:6px}
+.noteband{display:grid;grid-template-columns:1.15fr .85fr;gap:1px;background:var(--line);border:1px solid var(--line);margin:14px 0 0}
+.noteband>div{background:var(--cream);padding:10px 12px}
+.noteband h3{margin:0 0 4px}
+.noteband p{font-size:.82rem;line-height:1.45;margin:0;color:var(--ink2)}
+.noteband .tiny{font-family:var(--mono);font-size:.63rem;color:var(--muted);margin-top:5px;line-height:1.5}
+.cost{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:16px 0 0}
+.cost div{background:var(--cream);padding:9px 12px}
+.cost .k{font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.cost .v{font-family:var(--serif);font-size:1rem;margin-top:1px}
+.ask{background:var(--ink);color:#f6efdf;padding:16px 20px;margin:18px 0 0}
+.ask h3{color:#e9a184;margin:0 0 8px}
+.ask ol{margin:0;padding-left:1.1em;font-size:.92rem;display:grid;grid-template-columns:1fr;gap:6px}
+.ask li{margin:0 0 4px}
+.ask li b{color:#fff}
+.ask .caveat{font-size:.78rem;line-height:1.45;margin:6px 0 0;color:#d8cfc0}
+.ask .caveat b{color:#fff}
+.close{font-size:.88rem;color:var(--ink2);margin:14px 0 0;max-width:78ch}
+.close b{color:var(--ink)}
+.foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:9px;font-size:.7rem;color:var(--muted)}
+.foot a{color:var(--teal);text-underline-offset:2px}
+a{color:var(--teal)}
+@media (max-width:760px){
+  .page{margin:0;padding:24px 20px 26px;box-shadow:none}
+  .cols{grid-template-columns:1fr;gap:18px}
+  .decision{grid-template-columns:1fr;gap:10px}
+  .decision .aside{border-left:0;border-top:1px solid var(--line);padding:10px 0 0;max-width:none}
+  .noteband,.cost{grid-template-columns:1fr}
+  .ask ol{grid-template-columns:1fr;gap:4px}
+}
+@media print{
+  @page{size:A4;margin:8mm 9mm}
+  body{background:#fff;font-size:7.95pt;line-height:1.28}
+  .page{max-width:none;margin:0;padding:0 0 0;border-top:3px solid #000;box-shadow:none;background:#fff}
+  .print{display:none}
+  h1{font-size:18.5pt;max-width:none;margin:2px 0 2px}
+  .dek{font-size:9.5pt;margin-bottom:10px}
+  .intro{max-width:none}
+  .intro b{background:none;padding:0}
+  .decision{padding:8px 10px;margin:9px 0 6px;break-inside:avoid}
+  .decision h2{font-size:11.4pt;max-width:none}
+  .names{font-size:7.4pt;margin-bottom:10px}
+  .cols{display:block;gap:0;padding-top:7px}
+  .cols>div{margin-bottom:6px}
+  .cols>div:last-child{margin-bottom:0}
+  ol.find li,ul.impact li,.ask ol{font-size:8.4pt}
+  ol.find li{margin-bottom:6px}
+  .cost{display:table;width:100%;margin-top:6px}
+  .cost div{display:table-cell;width:33.33%;padding:5px 8px;border:1px solid #ccc}
+  .cost .v{font-size:9pt}
+  .ask{padding:8px 11px;margin-top:9px;break-inside:avoid;background:#fff;color:#000;border:1.5px solid #000}
+  .ask h3{color:#000}
+  .ask li b{color:#000}
+  .ask .caveat{font-size:7pt;line-height:1.3;margin-top:4px;padding-top:4px;border-top:1px solid #bbb;color:#000}
+  .ask .caveat b{color:#000}
+  .close{font-size:7.7pt;margin:6px 0 0}
+  .foot{margin:6px 0 0;padding-top:4px;font-size:6.5pt}
+  a{color:#000;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="top">
+    <div class="meta">
+      <b>For:</b> Founder / CEO &nbsp;·&nbsp; <b>From:</b> Engineering<br>
+      30 November 2026 &nbsp;·&nbsp; one page, no jargon
+    </div>
+    <button class="print" onclick="window.print()">Print this page</button>
+  </div>
+
+  <h1>What I think we should do about our <em>workflows</em></h1>
+  <p class="dek">The short version, in my own words. If a line is not clear, that is my fault. Tell me which line and I will rewrite it.</p>
+
+  <p class="intro">I looked into this properly. I built a small test, <b>killed it halfway</b>, and watched what happened. I also found a bug in our own checking step. A workflow is just the steps we run for a client: pull the data, check it, get approval, send the report. Today, if one step fails, we start again from the beginning. That is why it feels slow and fragile.</p>
+
+  <div class="decision">
+    <div>
+      <div class="label">The decision</div>
+      <h2>Keep our system. Add a small free tool that <span>saves progress</span>, like a save point in a video game. Keep the proof in our own database. Keep the bigger backup tool tested, not used.</h2>
+    </div>
+    <div class="aside"><b>Why:</b> the tool is not the important part. The proof — the record of what ran, what number, who approved it — is. <span class="small muted">DBOS is the save-point tool; Temporal is the backup.</span></div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3>What I found</h3>
+      <ol class="find">
+        <li>I killed a run in the middle. It restarted, skipped the work it had already finished, waited for approval, and sent the email <b>once</b>. That is exactly what we want.</li>
+        <li>I tested our number check. It passed a document that still had <b>two blank spots where numbers should have been</b>. We fixed it to check the final document, not the draft.</li>
+        <li>The free tool has two weak spots: if a server dies for good, someone must restart its work; and a release while a run is waiting can leave it stuck. Both are fixable with a checklist and <b>one named person</b>.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>What it means for clients</h3>
+      <ul class="impact">
+        <li><b>The weekly review arrives on time.</b></li>
+        <li><b>The approval is real, not assumed.</b></li>
+        <li><b>The number in the report is the number we checked.</b></li>
+      </ul>
+      <p class="after">These are the three moments a client remembers. The rest is plumbing. Today we cannot always prove them. After this, we can.</p>
+    </div>
+  </div>
+
+  <div class="noteband">
+    <div>
+      <h3>What about the free builders everyone recommends?</h3>
+      <p>I looked at n8n, Dify, Langflow, Flowise, Activepieces, Windmill and Kestra. Good for prototypes, not for client money: the run lives in their system, they cannot prove a client report, and most come with licence restrictions — n8n's is not true open source, Dify's blocks hosting it for many clients, and Flowise was archived in August 2026. Copy how their builder feels, not how it runs.</p>
+    </div>
+    <div>
+      <h3>What the 2026 research says</h3>
+      <p>Eight papers, three conclusions: lock the version, check the workflow before it runs, keep a record of every step. That is the layer we are building. <span class="muted">(Five arXiv IDs below; three more in the evidence pack.)</span></p>
+      <p class="tiny">arXiv: 2607.13617 · 2606.08049 · 2603.20356 · 2606.04990 · 2606.06523</p>
+    </div>
+  </div>
+
+  <div class="cost">
+    <div><div class="k">New database</div><div class="v">About $50–200 a month</div></div>
+    <div><div class="k">Save-point tool</div><div class="v">Free</div></div>
+    <div><div class="k">Testing</div><div class="v">About two months of one engineer</div></div>
+  </div>
+
+  <div class="ask">
+    <div><h3>What I need from you</h3></div>
+    <ol>
+      <li><b>Run a two-week test:</b> one client, five workflows.</li>
+      <li><b>Approve one new database</b> — the only new infrastructure.</li>
+      <li><b>Name the client and the five workflows.</b> Without real cases, this is only theory.</li>
+    </ol>
+    <p class="caveat"><b>One thing I could be wrong about:</b> traffic. If it is much bigger than I think, the backup tool becomes the main one from day one. That is the first thing to test.</p>
+  </div>
+
+  <div class="foot">
+    <div>Longer version: <a href="followup.html">six-page memo</a> · <a href="report.html">full report</a> · Engineering · 30 Nov 2026</div>
+  </div>
+</main>
+</body>
+</html>
