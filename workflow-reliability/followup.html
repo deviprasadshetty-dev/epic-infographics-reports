@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Follow-up: Workflow Reliability — Decision Memo</title>
+<meta name="description" content="Internal follow-up memo: what we found about workflow reliability, what it means for client workflows, and the three decisions needed.">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f6f2e9;--panel:#fffdf7;--panel2:#faf6ec;--ink:#191510;--ink2:#3b342a;
+  --muted:#675d50;--faint:#857a68;--line:#ddd3c2;--line2:#c8bba5;
+  --accent:#b4441f;--accent-soft:#f7e4da;--teal:#145c56;--teal-soft:#dcece9;
+  --ok:#2c6b3f;--ok-soft:#e2efe5;--warn:#8a5a10;--warn-soft:#f7ecd6;
+  --bad:#9d2a1c;--bad-soft:#f6ded9;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Code",Consolas,"SF Mono",Menlo,monospace;
+  --shadow:0 1px 1px rgba(25,21,16,.04),0 12px 30px rgba(25,21,16,.07);
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f0d0a;--panel:#18140f;--panel2:#1d1812;--ink:#f1e9db;--ink2:#d3c7b4;
+  --muted:#b0a38c;--faint:#8d8069;--line:#2e271d;--line2:#443a2c;
+  --accent:#e57b4f;--accent-soft:#2a1a13;--teal:#5cbdb0;--teal-soft:#102724;
+  --ok:#6fbf85;--ok-soft:#12251a;--warn:#d8a34c;--warn-soft:#271d0e;
+  --bad:#f08b78;--bad-soft:#2a1512;--shadow:0 1px 1px rgba(0,0,0,.4),0 18px 40px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:#fff}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:2px}
+a:hover{color:var(--accent)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacing:-.01em;margin:0}
+p{margin:0 0 1em}
+ul,ol{margin:0 0 1em;padding-left:1.2em}
+li{margin:.32em 0}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:var(--accent);color:#fff;padding:.6em 1em;z-index:10}
+.top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 22px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .stamp{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.tools{display:flex;gap:8px}
+.btn{font:inherit;font-size:.76rem;background:var(--panel);color:var(--ink2);border:1px solid var(--line2);padding:5px 10px;cursor:pointer;border-radius:2px;white-space:nowrap}
+.btn:hover{border-color:var(--ink);color:var(--ink)}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.page{max-width:880px;margin:0 auto;padding:34px 30px 70px}
+.memo-head{border-top:6px solid var(--ink);padding-top:18px;margin-bottom:26px}
+.memo-head .kicker{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.memo-head h1{font-size:clamp(1.85rem,4.4vw,2.7rem);line-height:1.02;letter-spacing:-.02em;max-width:18ch}
+.memo-head h1 em{font-style:italic;color:var(--accent)}
+.memo-head .sub{font-family:var(--serif);font-size:1.1rem;color:var(--ink2);margin-top:12px;max-width:62ch}
+.addr{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:20px 0 0}
+.addr div{background:var(--panel);padding:9px 12px}
+.addr .k{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.addr .v{font-size:.82rem;font-weight:600;margin-top:2px}
+.answer{border:1px solid var(--ink);background:var(--panel);box-shadow:var(--shadow);padding:20px 22px;margin:24px 0}
+.answer .k{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.answer h2{font-size:1.5rem;margin:6px 0 8px}
+.answer p:last-child{margin-bottom:0}
+.answer .conditions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.answer .cond{border-top:2px solid var(--accent);padding-top:8px;font-size:.8rem}
+.answer .cond b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+section{padding:26px 0 4px;border-top:1px solid var(--line);margin-top:26px}
+section:first-of-type{border-top:0}
+.secno{font-family:var(--mono);font-size:.72rem;color:var(--accent);letter-spacing:.08em}
+h2{font-size:clamp(1.35rem,2.6vw,1.75rem);margin:2px 0 10px}
+h3{font-size:1.02rem;margin:18px 0 6px}
+.lede{font-family:var(--serif);font-size:1.08rem;line-height:1.5;color:var(--ink2)}
+.small{font-size:.86rem}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono);font-size:.86em}
+.card{border:1px solid var(--line);background:var(--panel);padding:16px 18px;margin:14px 0;box-shadow:var(--shadow)}
+.card .k{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.callout{border-left:3px solid var(--accent);background:var(--panel);padding:14px 16px;margin:16px 0;box-shadow:var(--shadow)}
+.callout .ct{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:4px}
+.callout p:last-child{margin-bottom:0}
+.callout.teal{border-left-color:var(--teal)}
+.callout.teal .ct{color:var(--teal)}
+table{border-collapse:collapse;width:100%;font-size:.84rem;background:var(--panel);border:1px solid var(--line);margin:12px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel2);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tick{color:var(--ok);font-weight:700}
+.flag{color:var(--warn);font-weight:700}
+.bad{color:var(--bad);font-weight:700}
+.tag{display:inline-block;font-family:var(--mono);font-size:.66rem;padding:1px 5px;background:var(--panel2);border:1px solid var(--line);color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.step{border:1px solid var(--line);background:var(--panel);padding:14px 16px}
+.step .n{font-family:var(--mono);font-size:.68rem;color:var(--accent)}
+.step h3{margin:3px 0 4px;font-size:.98rem}
+.step p{font-size:.86rem;margin:0;color:var(--ink2)}
+.quote{font-family:var(--serif);font-size:1.12rem;line-height:1.5;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 0;margin:18px 0;color:var(--ink2)}
+.quote b{color:var(--ink)}
+.appendix{margin-top:34px;border-top:6px solid var(--ink);padding-top:16px}
+.appendix h2{font-size:1.25rem}
+.appendix .row{font-size:.82rem;padding:7px 0;border-bottom:1px solid var(--line)}
+.appendix .row b{display:inline-block;min-width:52px;font-family:var(--mono);font-size:.7rem;color:var(--accent)}
+.footer{margin-top:30px;padding-top:12px;border-top:1px solid var(--line);font-size:.74rem;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:720px){
+  .page{padding:24px 18px 60px}
+  .addr{grid-template-columns:1fr 1fr}
+  .answer .conditions,.grid2,.grid3{grid-template-columns:1fr}
+  .memo-head h1{max-width:none}
+}
+@media print{
+  @page{margin:14mm 14mm 16mm}
+  :root{--bg:#fff;--panel:#fff;--panel2:#fff;--ink:#000;--ink2:#222;--muted:#444;--line:#bbb;--line2:#999;--accent:#000;--teal:#000;--shadow:none}
+  html[data-theme="dark"]{--bg:#fff;--panel:#fff;--panel2:#fff;--ink:#000;--ink2:#222;--muted:#444;--line:#bbb;--line2:#999;--accent:#000;--teal:#000;--shadow:none}
+  .top{display:none}
+  .page{max-width:none;padding:0}
+  body{font-size:9.4pt;line-height:1.45}
+  h1{font-size:21pt}
+  h2{font-size:13.5pt;margin-bottom:6px}
+  h3{font-size:10pt}
+  section{break-inside:auto;padding:12px 0 2px;margin-top:12px}
+  .answer,.card,.callout,table,.step{break-inside:avoid}
+  .page{padding:0}
+  a{color:#000;text-decoration:underline}
+  a[href^="http"]:after{content:" (" attr(href) ")";font-size:.7em;word-break:break-all}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="top">
+  <div class="stamp">Internal · follow-up memo</div>
+  <div class="tools">
+    <button class="btn" id="theme" aria-label="Toggle dark mode">Dark</button>
+    <button class="btn" id="print">Print / PDF</button>
+  </div>
+</div>
+
+<main class="page" id="main">
+<header class="memo-head">
+  <div class="kicker">Follow-up · prepared 30 November 2026</div>
+  <h1>Workflow reliability: what I found, what it means for clients, and what I need from you</h1>
+  <p class="sub">A decision memo, not a research digest. The public tool comparison is the easy part. The useful part is what our own test found, and what it changes for client workflows.</p>
+  <div class="addr">
+    <div><div class="k">To</div><div class="v">Founder / CEO</div></div>
+    <div><div class="k">From</div><div class="v">Engineering</div></div>
+    <div><div class="k">Date</div><div class="v">30 Nov 2026</div></div>
+    <div><div class="k">Decision needed</div><div class="v">Pilot approval</div></div>
+  </div>
+</header>
+
+<div class="answer">
+  <div class="k">The answer</div>
+  <h2>Keep Karax. Add DBOS for save points. Keep the proof in our own database. Keep Temporal tested as the backup.</h2>
+  <p>Do not rebuild the workflow engine. Put a small, proven save-point library underneath it, and spend the engineering time on the part clients actually pay for: a run that can be proved. The engine choice is a near-tie; the proof layer is not.</p>
+  <p class="small" style="margin:0 0 4px"><b>Decision requested:</b> approve a two-week pilot on one client's five workflows.</p>
+  <p class="small muted" style="margin:0 0 4px">Names: DBOS is the save-point library; Pydantic AI is the AI-step layer; Temporal is the backup engine.</p>
+  <div class="conditions">
+    <div class="cond"><b>Must-pass 1</b>Freeze the version before every release.</div>
+    <div class="cond"><b>Must-pass 2</b>Name one person who recovers a dead server.</div>
+    <div class="cond"><b>Must-pass 3</b>Put a receipt number on every external write.</div>
+  </div>
+</div>
+
+<section id="why">
+  <div class="secno">01</div>
+  <h2>Why I am writing this, and why it is not a tool review</h2>
+  <p class="lede">You asked whether we should change the workflow engine. A straight comparison would have been easy to forward and useless to decide.</p>
+  <p>So I did three things beyond reading documentation. I ran the leading option through a real crash. I tested the number gate that protects client advice. And I checked the claims that vendors and blogs repeat against the primary sources. What follows is the follow-up: the finding that is ours, the business consequence, and the decision I need.</p>
+  <p><b>Since we spoke, one finding changed the shape of the answer.</b> The engine comparison is a near-tie — 85.6 against 85.2 — and both leading options are open source. What is not a tie is the proof layer. I would spend the next two weeks proving that, not comparing engines.</p>
+  <p class="small muted">The public comparison is in the evidence pack. I am not repeating it here; it is the part anyone can look up. What follows is what our test found and what it changes.</p>
+  <p>The short version: the risk is not that a workflow crashes loudly. It is that a run looks finished while a number is wrong, an approval was skipped, or a retry sent the same email twice. That is the failure a client remembers. The engine does not fix it by itself; the proof layer does.</p>
+</section>
+
+<section id="ours">
+  <div class="secno">02</div>
+  <h2>What we found that a vendor summary would not</h2>
+
+  <div class="grid3">
+    <div class="step"><div class="n">01</div><h3>We killed a run mid-step</h3><p>It restarted, skipped its finished work, waited for a human, and sent once. 133 lines, one database file, no new service. That is our evidence, not a demo.</p></div>
+    <div class="step"><div class="n">02</div><h3>We broke our own number gate</h3><p>The verifier checked that every figure key existed, but not that every key was rendered. Two raw placeholders reached the delivered draft. The run passed. We fixed the requirement: verify the rendered document.</p></div>
+    <div class="step"><div class="n">03</div><h3>We found the real failure mode</h3><p>DBOS loses runs when a server disappears for good, and when a release changes the version without freezing it. Both are configuration failures we can own — not reasons to buy a platform.</p></div>
+  </div>
+
+  <div class="callout">
+    <div class="ct">The finding I would underline</div>
+    <p><b>The engine is a commodity. The proof layer is the product.</b> DBOS and Temporal are within 0.4 points of each other and both are MIT-licensed. What a client pays for is the ability to prove what happened. That is ours to build, and it is the part a competitor cannot copy by swapping a library.</p>
+  </div>
+
+  <p class="small muted">The full test log and the exact failure are in the evidence pack. The point here is not that the test is clever. It is that the failure class — a run that looks successful while the document is wrong — is the one we are insuring against.</p>
+</section>
+
+<section id="clients">
+  <div class="secno">03</div>
+  <h2>What this means for our clients and advisors</h2>
+  <p class="lede">Reliability is not an infrastructure metric here. It shows up in three client-visible workflows.</p>
+
+  <table>
+    <thead><tr><th style="width:24%">Workflow</th><th style="width:30%">Today</th><th style="width:30%">After</th><th>Business impact</th></tr></thead>
+    <tbody>
+      <tr><td><b>Weekly client review</b></td><td>A failed run means the advisor rebuilds context and the client waits for the brief.</td><td>The run resumes from the last finished step; the advisor sees the same brief, with a proof trail.</td><td>Advisor time protected; the review cadence is kept.</td></tr>
+      <tr><td><b>Onboarding / KYC</b></td><td>A skipped approval or duplicate CRM write is discovered later, during reconciliation.</td><td>Approval is a row; the write has a receipt; replay shows exactly what happened.</td><td>Evidence on demand; less rework; cleaner audit.</td></tr>
+      <tr><td><b>Rebalancing proposal</b></td><td>A number can be narrated by the model and reach the advisor.</td><td>The model writes around figures; typed tools supply them; the verifier blocks a mismatch.</td><td>The advice is defensible; the client sees one consistent number.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout teal">
+    <div class="ct">The business lens</div>
+    <p>This is not an infrastructure project with a client story attached. The client story <b>is</b> the project: a review that arrives, an approval that is real, a number that is right. The engineering choice is only justified because it protects those three moments.</p>
+  </div>
+</section>
+
+<section id="case">
+  <div class="secno">04</div>
+  <h2>The business case, with the assumptions visible</h2>
+  <p>I am not going to invent an ROI number. The pilot is how we get the baseline. What I can do is show the shape of the cost and the value, and label every assumption.</p>
+
+  <table>
+    <thead><tr><th style="width:30%">Item</th><th style="width:32%">Estimate</th><th>Basis</th></tr></thead>
+    <tbody>
+      <tr><td><b>Pilot engineering</b></td><td>~2 engineer-months</td><td>One workflow, ledger, verifier, approvals, five tests. Estimate, not a quote.</td></tr>
+      <tr><td><b>Database</b></td><td>$50–200 / month</td><td>One managed Postgres; the only new infrastructure.</td></tr>
+      <tr><td><b>DBOS library</b></td><td>$0</td><td>MIT licence.</td></tr>
+      <tr><td><b>Optional dashboard</b></td><td>~$500 / month</td><td>Conductor Teams, only if we choose to buy it later.</td></tr>
+      <tr><td><b>Storage per run</b></td><td>~21 KB</td><td>Independent test; 2,000 runs is roughly 42 MB. Compute is not the cost.</td></tr>
+      <tr><td><b>Recovery owner</b></td><td>1 named engineer, ~1 hour / month</td><td>Watchdog drill and review. This is the real operating cost.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="k">What we buy</div>
+      <ul class="small">
+        <li>A run that survives a crash and a release.</li>
+        <li>An audit book we own, not the vendor.</li>
+        <li>Approvals that can wait days, not five minutes.</li>
+        <li>The freedom to change AI providers and engines.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="k">What we measure in the pilot</div>
+      <ul class="small">
+        <li>Duplicate external writes: target 0.</li>
+        <li>Recovery after a kill: under 60 seconds.</li>
+        <li>Unrendered figures delivered: 0.</li>
+        <li>Advisor rework minutes: measure before and after.</li>
+      </ul>
+    </div>
+  </div>
+
+  <p><b>Cost of doing nothing.</b> It is not zero. The current design decides at run time, so the same input can produce a different run. Every failed review costs advisor time; every skipped approval costs evidence; every duplicate send costs trust. I do not have a dollar figure for those, and I will not make one up. The pilot gives us the baseline.</p>
+
+  <div class="quote"><b>If the pilot prevents one client-visible failure</b>, it pays for itself in engineering time and trust. That is a judgment, not a spreadsheet. The spreadsheet can wait for real data.</div>
+</section>
+
+<section id="unique">
+  <div class="secno">05</div>
+  <h2>What only we can claim</h2>
+  <p class="lede">Anyone can adopt the same open-source engine. These four things are not in the library.</p>
+
+  <div class="grid2">
+    <div class="card"><div class="k">01 · Proof</div><h3>A receipt for every run</h3><p class="small">The engine keeps the run alive; Karax keeps the version, step ledger, tool calls, checks and approvals. Replay works with the engine offline.</p><p class="small muted"><b>Client value:</b> an audit answer without a vendor call.</p></div>
+    <div class="card"><div class="k">02 · Exactness</div><h3>Numbers the AI cannot invent</h3><p class="small">The model writes around figures. Typed tools supply the values. The verifier blocks the rendered document on a mismatch.</p><p class="small muted"><b>Client value:</b> advice that is defensible, not just plausible.</p></div>
+    <div class="card"><div class="k">03 · Certification</div><h3>A pass certificate, not a canvas</h3><p class="small">Rehearse, certify five out of five, shadow, then publish. The builder is table stakes; the certificate is the product.</p><p class="small muted"><b>Client value:</b> fewer surprises after go-live.</p></div>
+    <div class="card"><div class="k">04 · Portability</div><h3>The engine choice is reversible</h3><p class="small">The same agent runs on nine engines through the adapter. DBOS today, Temporal tomorrow, without rewriting the workflow.</p><p class="small muted"><b>Client value:</b> no lock-in premium, no forced migration.</p></div>
+  </div>
+
+  <div class="callout">
+    <div class="ct">Why this is a category, not a feature</div>
+    <p>The market is full of builders. The 2026 research is moving toward provenance, static verification and formal checks — the exact layer we already have in the design. If we publish the schema and the certification benchmark, we are not another workflow tool; we are the reference for provable client-money workflows.</p>
+  </div>
+</section>
+
+<section id="ask">
+  <div class="secno">06</div>
+  <h2>What I recommend, and what I need from you</h2>
+
+  <div class="grid3">
+    <div class="step"><div class="n">Week 1–2</div><h3>Pilot</h3><p>One client, five workflows. Run the five tests: kill, lose a server, release while waiting, duplicate write, wrong number. No client-facing change until all five pass.</p></div>
+    <div class="step"><div class="n">Day 30</div><h3>Prove</h3><p>Five workflows live, ledger and verifier in place. Zero duplicate writes, zero unrendered figures, recovery under 60 seconds.</p></div>
+    <div class="step"><div class="n">Day 90</div><h3>Scale or switch</h3><p>60% then 100% of eligible workflows. If replica loss or release-in-flight fails twice, switch to Temporal; the agent code does not change.</p></div>
+  </div>
+
+  <div class="callout">
+    <div class="ct">Three decisions, not a budget</div>
+    <ol>
+      <li><b>Approve the two-week pilot.</b> One workflow, real data, watched by the owner.</li>
+      <li><b>Approve one managed Postgres.</b> The only new infrastructure; MySQL stays the system of record.</li>
+      <li><b>Name the pilot client and five workflows.</b> Without real cases, certification is theatre.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="secno">07</div>
+  <h2>What I am not saying</h2>
+  <ul>
+    <li><b>DBOS is not the safest under server loss.</b> Temporal is. If the pilot fails the replica or release tests, we switch. The agent code and the ledger do not change.</li>
+    <li><b>We did not run Temporal, Hatchet, Restate or Prefect.</b> Their findings are documentary. The pilot closes that gap for the winner only.</li>
+    <li><b>We did not call a live AI model.</b> Provider portability is verified at the API level, not measured for quality or cost.</li>
+    <li><b>The 2,000-run benchmark is not ours.</b> It is one team's test, useful for choosing what to test, not for proving our workload.</li>
+  </ul>
+
+  <div class="callout teal">
+    <div class="ct">If you want to attack the recommendation</div>
+    <p>Attack two assumptions: <b>run volume</b> and <b>deployment topology</b>. If we run more than 2,000 concurrent waits, or autoscaling removes workers more than five times a day, Temporal should be the default now, not the backup. If we run a single server, DBOS is even easier. Everything else is detail.</p>
+  </div>
+</section>
+
+<section class="appendix" id="evidence">
+  <h2>Evidence pack</h2>
+  <p class="small muted">This memo is the decision. The evidence is deliberately separate so the memo stays short. Nothing below is required reading for the decision.</p>
+  <div class="row"><b>PDF</b> <a href="followup.pdf">Download this memo as a six-page PDF</a> — for forwarding or printing.</div>
+  <div class="row"><b>Full</b> <a href="report.html">The detailed report</a> — scoring, deep dives, risk register, migration plan, 75 sources.</div>
+  <div class="row"><b>Test</b> The crash-recovery PoC and the unrendered-figure defect: sections 08 and 12 of the report.</div>
+  <div class="row"><b>Papers</b> Eight 2026 papers on upgrade risk, gated execution, static verification, provenance, formal checks, checkpoint compatibility, agent evaluation and human approval. Full citations in the report appendix.</div>
+  <div class="row"><b>Sources</b> <a href="sources.json">sources.json</a> — 75 entries with URL, date, what each supported, and confidence.</div>
+  <div class="row"><b>Log</b> <a href="research_log.md">research_log.md</a> — rounds, saturation, what was run and what was not.</div>
+</section>
+
+<footer class="footer">
+  <div>Internal decision memo · 30 November 2026 · prepared by Engineering</div>
+  <div>No vendor reviewed this memo. No affiliate links. Public facts are cited in the evidence pack; the test results and the judgment are ours.</div>
+</footer>
+</main>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var saved=null;
+  try{saved=localStorage.getItem("followup-theme");}catch(e){}
+  var prefers=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+  root.setAttribute("data-theme",saved||(prefers?"dark":"light"));
+  var b=document.getElementById("theme");
+  function sync(){b.textContent=root.getAttribute("data-theme")==="dark"?"Light":"Dark";}
+  sync();
+  b.addEventListener("click",function(){
+    var next=root.getAttribute("data-theme")==="dark"?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("followup-theme",next);}catch(e){}
+    sync();
+  });
+  document.getElementById("print").addEventListener("click",function(){window.print();});
+})();
+</script>
+</body>
+</html>

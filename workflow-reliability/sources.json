@@ -1,0 +1,677 @@
+[
+  {
+    "id": "S01",
+    "title": "WORKFLOW_RUNTIME_AUDIT.html (local, 29 Nov 2026)",
+    "url": "local:WORKFLOW_RUNTIME_AUDIT.html",
+    "type": "local",
+    "accessed": "2026-11-30",
+    "supports": "Current architecture, nine causes, five trust conditions, ledger schema, DBOS and Trigger.dev comparison.",
+    "confidence": "high"
+  },
+  {
+    "id": "S02",
+    "title": "Fin9 Workflow Quality Control Decision Report (local, 30 Nov 2026)",
+    "url": "local:Fin9_Workflow_Quality_Control_Decision_Report.pdf",
+    "type": "local",
+    "accessed": "2026-11-30",
+    "supports": "Six safety defects, DBOS pilot, Hatchet next, Temporal later, licence constraints.",
+    "confidence": "high"
+  },
+  {
+    "id": "S03",
+    "title": "DBOS: Workflow Recovery",
+    "url": "https://docs.dbos.dev/production/workflow-recovery",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Per-executor recovery, recover_workflows, Conductor behaviour, concurrent-recovery caveat.",
+    "confidence": "high"
+  },
+  {
+    "id": "S04",
+    "title": "DBOS: Upgrading workflows",
+    "url": "https://docs.dbos.dev/python/tutorials/upgrading-workflows",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Patching, pinned application version, auto-upgrade as an Enterprise feature.",
+    "confidence": "high"
+  },
+  {
+    "id": "S05",
+    "title": "DBOS: Integrating DBOS",
+    "url": "https://docs.dbos.dev/python/integrating-dbos",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "SQLite default, Postgres for production, in-process library model.",
+    "confidence": "high"
+  },
+  {
+    "id": "S06",
+    "title": "DBOS: Pricing",
+    "url": "https://www.dbos.dev/pricing",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Conductor Teams at $499/month; dashboard and distributed recovery are paid operations.",
+    "confidence": "high"
+  },
+  {
+    "id": "S07",
+    "title": "Cenna: What's the best workflow engine for enterprise AI agents? (28 Oct 2026)",
+    "url": "https://cenna.io/blog/best-workflow-engine-for-enterprise-ai-agents",
+    "type": "benchmark",
+    "accessed": "2026-11-30",
+    "supports": "Replica loss, deploy-in-flight, 2,000 parked approvals, LOC, DB growth, throughput, connection counts, universal re-send finding.",
+    "confidence": "medium"
+  },
+  {
+    "id": "S08",
+    "title": "Hatchet issue #4969: durable task eviction uses a stale retry count",
+    "url": "https://github.com/hatchet-dev/hatchet/issues/4969",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "Stale retry count after worker-loss reassignment; closed 15 Oct 2026 with no visible fix.",
+    "confidence": "high"
+  },
+  {
+    "id": "S09",
+    "title": "Hatchet: Durable execution",
+    "url": "https://docs.hatchet.run/v1/durable-execution",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Event log, replay from last checkpoint, core wait/spawn assumptions.",
+    "confidence": "high"
+  },
+  {
+    "id": "S10",
+    "title": "Hatchet: Task eviction",
+    "url": "https://docs.hatchet.run/v1/task-eviction",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Worker slot released while waiting; task body re-runs on resume, so side effects are unsafe.",
+    "confidence": "high"
+  },
+  {
+    "id": "S11",
+    "title": "Hatchet: v2 announcement (9 Nov 2026)",
+    "url": "https://hatchet.run/announcement",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "v2 surface, durable streams, sandboxes, serverless endpoints, $5.7M seed.",
+    "confidence": "high"
+  },
+  {
+    "id": "S12",
+    "title": "Temporal: Cloud pricing",
+    "url": "https://temporal.io/pricing",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "$50 per million actions, storage rates, support add-on, included actions.",
+    "confidence": "high"
+  },
+  {
+    "id": "S13",
+    "title": "Temporal: Durable AI",
+    "url": "https://docs.temporal.io/ai",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Agent harness integrations (Gemini, OpenAI Agents SDK, Pydantic AI), durable AI positioning.",
+    "confidence": "high"
+  },
+  {
+    "id": "S14",
+    "title": "Temporal: Worker versioning",
+    "url": "https://docs.temporal.io/worker-versioning",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Deployments, build IDs, versioning behaviour; why deploys do not strand runs.",
+    "confidence": "high"
+  },
+  {
+    "id": "S15",
+    "title": "Temporal: Payload limits and external storage",
+    "url": "https://docs.temporal.io/develop/typescript/best-practices/data-handling/external-storage",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "2 MB per payload and 50 MB history; external storage guidance.",
+    "confidence": "high"
+  },
+  {
+    "id": "S16",
+    "title": "Pydantic AI: Durable execution overview",
+    "url": "https://pydantic.dev/docs/ai/capabilities/durable_execution/overview",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Nine engines plus a builder; journaling of model requests and tools; durability versus persistence.",
+    "confidence": "high"
+  },
+  {
+    "id": "S17",
+    "title": "Pydantic AI: Durable execution with DBOS",
+    "url": "https://pydantic.dev/docs/ai/capabilities/durable_execution/dbos/",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "DBOSDurability capability; deterministic workflow body; steps wrap model and MCP calls.",
+    "confidence": "high"
+  },
+  {
+    "id": "S18",
+    "title": "CVE-2026-133505: Pydantic AI tool-result type confusion",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133505",
+    "type": "security",
+    "accessed": "2026-11-30",
+    "supports": "Tool result reconstructed as a file object in durable history; type confusion and SSRF; fixed in 2.66.0.",
+    "confidence": "high"
+  },
+  {
+    "id": "S19",
+    "title": "Restate: LICENSE",
+    "url": "https://github.com/restatedev/restate/blob/main/LICENSE",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "Business Source License 1.1; not OSI open source.",
+    "confidence": "high"
+  },
+  {
+    "id": "S20",
+    "title": "Restate: Announcing Restate 1.0",
+    "url": "https://restate.dev/blog/announcing-restate-1.0-restate-cloud-and-our-seed-funding-round",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Single binary, workflows-as-code, exactly-once between handlers, idempotency keys.",
+    "confidence": "high"
+  },
+  {
+    "id": "S21",
+    "title": "Restate: Durable sessions",
+    "url": "https://docs.restate.dev/ai/patterns/sessions",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Virtual objects, per-key state, one write handler at a time; the per-client isolation model.",
+    "confidence": "high"
+  },
+  {
+    "id": "S22",
+    "title": "Inngest: LICENSE",
+    "url": "https://github.com/inngest/inngest/blob/main/LICENSE.md",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "Server Side Public License 1.0 with Apache 2.0 future licence.",
+    "confidence": "high"
+  },
+  {
+    "id": "S23",
+    "title": "Inngest issue #3892: self-hosted RSS grows indefinitely",
+    "url": "https://github.com/inngest/inngest/issues/3892",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "Self-hosted memory never reclaimed without restart.",
+    "confidence": "high"
+  },
+  {
+    "id": "S24",
+    "title": "Inngest issue #4528: connect fails across replicas",
+    "url": "https://github.com/inngest/inngest/issues/4528",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "Self-hosted gateway advertises loopback above one replica.",
+    "confidence": "high"
+  },
+  {
+    "id": "S25",
+    "title": "Inngest issue #4909: pause aggregator leak",
+    "url": "https://github.com/inngest/inngest/issues/4909",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "step.waitForEvent pauses leak in the in-memory expression aggregator on self-host.",
+    "confidence": "high"
+  },
+  {
+    "id": "S26",
+    "title": "Prefect: Durable execution",
+    "url": "https://www.prefect.io/solutions/durable-execution",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Result caching, embedded workers, resume not replay; the durability boundary is the task.",
+    "confidence": "high"
+  },
+  {
+    "id": "S27",
+    "title": "Prefect issue #23398: SIGTERM reschedule skips pauses",
+    "url": "https://github.com/PrefectHQ/prefect/issues/23398",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "Flow restarted from the beginning and skipped required approval pauses; closed 30 Oct 2026.",
+    "confidence": "high"
+  },
+  {
+    "id": "S28",
+    "title": "Prefect advisory GHSA-7pm4-56h2-5rxr",
+    "url": "https://github.com/advisories/GHSA-7pm4-56h2-5rxr",
+    "type": "security",
+    "accessed": "2026-11-30",
+    "supports": "Git flag injection leading to worker RCE in 3.1.11 through 3.6.24.",
+    "confidence": "high"
+  },
+  {
+    "id": "S29",
+    "title": "LangGraph: Checkpointers",
+    "url": "https://docs.langchain.com/oss/python/langgraph/checkpointers",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Checkpoints and pending writes; graph state, not arbitrary side-effect durability.",
+    "confidence": "high"
+  },
+  {
+    "id": "S30",
+    "title": "LangGraph issue #8039: durability=sync write ordering",
+    "url": "https://github.com/langchain-ai/langgraph/issues/8039",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "put_writes/put ordering unenforced; resume may re-execute a node.",
+    "confidence": "high"
+  },
+  {
+    "id": "S31",
+    "title": "LangGraph issue #9397: durability=exit drops sibling writes",
+    "url": "https://github.com/langchain-ai/langgraph/issues/9397",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "A completed sibling node's writes are not saved; resume runs it again.",
+    "confidence": "high"
+  },
+  {
+    "id": "S32",
+    "title": "PyPI: langgraph",
+    "url": "https://pypi.org/project/langgraph/",
+    "type": "registry",
+    "accessed": "2026-11-30",
+    "supports": "1.2.24 released 20 Nov 2026; no 2.0 exists.",
+    "confidence": "high"
+  },
+  {
+    "id": "S33",
+    "title": "Apache Airflow 3.1: Human-centred workflows",
+    "url": "https://airflow.apache.org/blog/airflow-3.1.0/",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "HITLOperator pauses in a deferred state and renders a review form.",
+    "confidence": "high"
+  },
+  {
+    "id": "S34",
+    "title": "Vercel: Introducing Workflow Development Kit",
+    "url": "https://vercel.com/blog/introducing-workflow",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "use workflow / use step directives; TypeScript language-level durability.",
+    "confidence": "high"
+  },
+  {
+    "id": "S35",
+    "title": "Cloudflare: Workflows is now GA",
+    "url": "https://blog.cloudflare.com/workflows-ga-production-ready-durable-execution",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Step-based durable execution on Workers; waitForEvent; no self-host.",
+    "confidence": "high"
+  },
+  {
+    "id": "S36",
+    "title": "AWS: Lambda durable functions",
+    "url": "https://aws.amazon.com/lambda/lambda-durable-functions",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Checkpointed steps, suspend up to one year, pay only active compute.",
+    "confidence": "high"
+  },
+  {
+    "id": "S37",
+    "title": "n8n: Sustainable Use License",
+    "url": "https://docs.n8n.io/privacy-and-security/sustainable-use-license",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Internal business use only; not OSI; enterprise features separate.",
+    "confidence": "high"
+  },
+  {
+    "id": "S38",
+    "title": "n8n community: multi-tenant without breaking the ToS",
+    "url": "https://community.n8n.io/t/trying-to-create-a-multi-tenant-n8n-system-without-breaking-tos/260676",
+    "type": "community",
+    "accessed": "2026-11-30",
+    "supports": "Multi-tenant operation requires an embed or commercial agreement.",
+    "confidence": "medium"
+  },
+  {
+    "id": "S39",
+    "title": "Dify: LICENSE",
+    "url": "https://github.com/langgenius/dify/blob/main/LICENSE",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "Modified Apache 2.0; multi-tenant use needs written permission; logo retention.",
+    "confidence": "high"
+  },
+  {
+    "id": "S40",
+    "title": "Windmill: LICENSE",
+    "url": "https://github.com/windmill-labs/windmill/blob/main/LICENSE",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "AGPL-3.0 plus Apache and proprietary enterprise files.",
+    "confidence": "high"
+  },
+  {
+    "id": "S41",
+    "title": "FlowiseAI/Flowise repository",
+    "url": "https://github.com/FlowiseAI/Flowise",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "Repository archived August 2026; treat as abandoned.",
+    "confidence": "high"
+  },
+  {
+    "id": "S42",
+    "title": "conductor-oss/conductor",
+    "url": "https://github.com/conductor-oss/conductor",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "Active Apache-2.0 fork; 32,525 stars; Java server plus worker SDKs.",
+    "confidence": "high"
+  },
+  {
+    "id": "S43",
+    "title": "Reuters: Temporal raises $550M at $12.55B valuation",
+    "url": "https://www.reuters.com/business/temporals-valuation-spikes-126-billion-lightspeed-led-funding-round-2026-09-14/",
+    "type": "funding",
+    "accessed": "2026-11-30",
+    "supports": "$12.55B valuation, about $250M ARR, 4,300 Cloud customers, 570 employees.",
+    "confidence": "high"
+  },
+  {
+    "id": "S44",
+    "title": "DBOS: About",
+    "url": "https://dbos.dev/about",
+    "type": "funding",
+    "accessed": "2026-11-30",
+    "supports": "$8.5M raised since 2024; small team; MIT-Stanford lineage.",
+    "confidence": "high"
+  },
+  {
+    "id": "S45",
+    "title": "BusinessWire: Restate raises $20M Series A",
+    "url": "https://www.businesswire.com/news/home/20260930945523/en/",
+    "type": "funding",
+    "accessed": "2026-11-30",
+    "supports": "$20M Series A, $27M total, September 2026.",
+    "confidence": "high"
+  },
+  {
+    "id": "S46",
+    "title": "SiliconANGLE: ClickHouse acquires Langfuse",
+    "url": "https://siliconangle.com/2026/01/16/database-maker-clickhouse-raises-400m-acquires-ai-observability-startup-langfuse",
+    "type": "funding",
+    "accessed": "2026-11-30",
+    "supports": "Ownership change for the observability layer; MIT core plus EE.",
+    "confidence": "high"
+  },
+  {
+    "id": "S47",
+    "title": "Golem: LICENSE",
+    "url": "https://github.com/golemcloud/golem/blob/main/LICENSE",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "Business Source License 1.1.",
+    "confidence": "high"
+  },
+  {
+    "id": "S48",
+    "title": "OpenTelemetry GenAI semantic conventions v0.1.0 (21 Nov 2026)",
+    "url": "https://github.com/open-telemetry/semantic-conventions-genai/releases/tag/v0.1.0",
+    "type": "standard",
+    "accessed": "2026-11-30",
+    "supports": "First standalone release; breaking span and attribute changes; still 0.x.",
+    "confidence": "high"
+  },
+  {
+    "id": "S49",
+    "title": "MCP: 2026-07-28 specification release candidate",
+    "url": "https://blog.modelcontextprotocol.io/posts/2026-07-28-release-candidate",
+    "type": "standard",
+    "accessed": "2026-11-30",
+    "supports": "Stateless core, MCP Apps, Tasks extension, OAuth alignment, deprecation policy.",
+    "confidence": "high"
+  },
+  {
+    "id": "S50",
+    "title": "A2A: Releases",
+    "url": "https://github.com/a2aproject/A2A/releases",
+    "type": "standard",
+    "accessed": "2026-11-30",
+    "supports": "v1.0.1 production standard for agent-to-agent communication.",
+    "confidence": "high"
+  },
+  {
+    "id": "S51",
+    "title": "earendil-works/absurd",
+    "url": "https://github.com/earendil-works/absurd",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "2,582 stars, Apache-2.0, Postgres stored procedures, described as an experiment in durability.",
+    "confidence": "high"
+  },
+  {
+    "id": "S52",
+    "title": "Kludex/pgtask",
+    "url": "https://github.com/Kludex/pgtask",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "125 stars, Postgres-native durable task engine; too young for the money path.",
+    "confidence": "medium"
+  },
+  {
+    "id": "S53",
+    "title": "Trigger.dev: Docker self-hosting",
+    "url": "https://trigger.dev/docs/self-hosting/docker",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "No checkpoint support, no warm starts, no autoscaling when self-hosted.",
+    "confidence": "high"
+  },
+  {
+    "id": "S54",
+    "title": "Nango: Migrating from Temporal to a Postgres-based task orchestrator",
+    "url": "https://nango.dev/blog/migrating-from-temporal-to-a-postgres-based-task-orchestrator",
+    "type": "postmortem",
+    "accessed": "2026-11-30",
+    "supports": "Untrusted user code defeated replay; Temporal reduced to an expensive queue; enterprise adoption friction.",
+    "confidence": "medium"
+  },
+  {
+    "id": "S55",
+    "title": "Daylight: How we migrated off Temporal Cloud without downtime",
+    "url": "https://daylight.ai/blog/how-we-migrated-off-temporal-cloud-without-downtime",
+    "type": "postmortem",
+    "accessed": "2026-11-30",
+    "supports": "Schedules dominated the Cloud bill; data residency drove self-hosting.",
+    "confidence": "medium"
+  },
+  {
+    "id": "S56",
+    "title": "Magnitude: Why agentic work outgrows the job queue, part 2",
+    "url": "https://magnitude.ai/blog/why-agentic-work-outgrows-the-job-queue-part-2-what-durable-execution-buys-you-and-what-it-costs",
+    "type": "postmortem",
+    "accessed": "2026-11-30",
+    "supports": "Event history as observability; human steps as workflow primitives; cost of the move.",
+    "confidence": "medium"
+  },
+  {
+    "id": "S57",
+    "title": "CVE-2026-84298: Hatchet tenant authorization bypass",
+    "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-84298",
+    "type": "security",
+    "accessed": "2026-11-30",
+    "supports": "Tenant authorization bypass via user-controlled key; fixed in 0.95.3; CVSS 3.1 low.",
+    "confidence": "high"
+  },
+  {
+    "id": "S58",
+    "title": "DBOS: Orderful case study",
+    "url": "https://dbos.dev/case-studies/orderful-resilient-edi-at-scale",
+    "type": "vendor",
+    "accessed": "2026-11-30",
+    "supports": "2M EDI workflows per day; agent harness with multi-day human approvals; vendor-authored.",
+    "confidence": "low"
+  },
+  {
+    "id": "S59",
+    "title": "DBOS: Conductor overview",
+    "url": "https://docs.dbos.dev/conductor/overview",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Automated distributed recovery, observability and management are Conductor features.",
+    "confidence": "high"
+  },
+  {
+    "id": "S60",
+    "title": "dbos-inc/dbos-transact-py",
+    "url": "https://github.com/dbos-inc/dbos-transact-py",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "1,708 stars, 49 contributors, 276 commits in 52 weeks, 35 releases in 12 months.",
+    "confidence": "high"
+  },
+  {
+    "id": "S61",
+    "title": "PyPI JSON API (19 packages queried)",
+    "url": "https://pypi.org/",
+    "type": "registry",
+    "accessed": "2026-11-30",
+    "supports": "Current versions and upload dates for every Python finalist; source of the LangGraph 1.2.24 correction.",
+    "confidence": "high"
+  },
+  {
+    "id": "S62",
+    "title": "Durable Execution 模式深度解析 (Chinese)",
+    "url": "https://jsjson.com/blog/durable-execution-patterns-guide",
+    "type": "regional",
+    "accessed": "2026-11-30",
+    "supports": "Independent regional analysis reaching the same DBOS/Temporal/Restate trilemma.",
+    "confidence": "medium"
+  },
+  {
+    "id": "S63",
+    "title": "Temporal: October 2026 product edition",
+    "url": "https://temporal.io/blog/october-2026-temporal-product-edition",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Nexus standalone operations, proxy encryption, serverless workers.",
+    "confidence": "high"
+  },
+  {
+    "id": "S64",
+    "title": "DBOS: Customer stories",
+    "url": "https://www.dbos.dev/customer-stories",
+    "type": "vendor",
+    "accessed": "2026-11-30",
+    "supports": "Notion, Orderful, Goblins; production claims, vendor-authored.",
+    "confidence": "low"
+  },
+  {
+    "id": "S65",
+    "title": "DBOS: Self-hosting Conductor",
+    "url": "https://docs.dbos.dev/conductor/self-hosting/hosting-conductor",
+    "type": "docs",
+    "accessed": "2026-11-30",
+    "supports": "Conductor is under a proprietary licence and requires a licence key.",
+    "confidence": "high"
+  },
+  {
+    "id": "S66",
+    "title": "LiteLLM: LICENSE",
+    "url": "https://github.com/BerriAI/litellm/blob/main/LICENSE",
+    "type": "github",
+    "accessed": "2026-11-30",
+    "supports": "MIT outside litellm/enterprise/; enterprise directory has separate terms.",
+    "confidence": "high"
+  },
+  {
+    "id": "S67",
+    "title": "Open Workflow Specification",
+    "url": "https://github.com/open-workflow-specification/specification",
+    "type": "standard",
+    "accessed": "2026-11-30",
+    "supports": "Vendor-neutral workflow DSL, v1.1; low adoption, no money-path execution semantics.",
+    "confidence": "medium"
+  },
+  {
+    "id": "S68",
+    "title": "A Telemetry-Driven Model for Quantifying Upgrade Risk in Durable Workflow Execution (Maraschi & Collina, Jul 2026)",
+    "url": "https://arxiv.org/abs/2607.13617",
+    "type": "paper",
+    "accessed": "2026-11-30",
+    "supports": "Deploys can invalidate replay of in-flight runs; proposes a risk score from structural diff and existing telemetry; migrate/review/pin policy.",
+    "confidence": "high"
+  },
+  {
+    "id": "S69",
+    "title": "SKILL.nb: Selective Formalization and Gated Execution for Durable Agent Workflows (El Hattami et al., Jun 2026)",
+    "url": "https://arxiv.org/abs/2606.08049",
+    "type": "paper",
+    "accessed": "2026-11-30",
+    "supports": "Evidence-calibrated lifecycle policies; versioned notebooks with gates and fallbacks; 91.7% retention across re-executions.",
+    "confidence": "high"
+  },
+  {
+    "id": "S70",
+    "title": "Agentproof: Static Verification of Agent Workflow Graphs (Xavier et al., Mar 2026)",
+    "url": "https://arxiv.org/abs/2603.20356",
+    "type": "paper",
+    "accessed": "2026-11-30",
+    "supports": "Static checks for dead ends, unreachable exits and human-gate violations; 55% of a curated benchmark violated a human-gate policy.",
+    "confidence": "high"
+  },
+  {
+    "id": "S71",
+    "title": "From Agent Traces to Trust: A Survey of Evidence Tracing and Execution Provenance in LLM Agents (Wang et al., TMLR 2026)",
+    "url": "https://arxiv.org/abs/2606.04990",
+    "type": "paper",
+    "accessed": "2026-11-30",
+    "supports": "Provenance taxonomy; gaps in fine-grained provenance, full-chain benchmarks and tamper-evident traces.",
+    "confidence": "high"
+  },
+  {
+    "id": "S72",
+    "title": "Lean4Agent: Formal Modeling and Verification for Agent Workflow and Trajectory (Wang et al., NeurIPS 2026)",
+    "url": "https://arxiv.org/abs/2606.06523",
+    "type": "paper",
+    "accessed": "2026-11-30",
+    "supports": "Lean4 formal models of workflows; verification-passing workflows outperform failing ones by 11.94% on average.",
+    "confidence": "high"
+  },
+  {
+    "id": "S73",
+    "title": "Application-Revision Compatibility for Durable Checkpoints in Stateful Agent Workflows (Das, Nov 2026)",
+    "url": "https://doi.org/10.13140/rg.2.2.32305.13928",
+    "type": "paper",
+    "accessed": "2026-11-30",
+    "supports": "Controlled LangGraph study: saved state does not express every application-revision policy; 6/10 gate agreement, 4/10 false rejections; single-framework caveat.",
+    "confidence": "medium"
+  },
+  {
+    "id": "S74",
+    "title": "Evaluation and Benchmarking of LLM Agents: A Survey (Mohammadi et al., KDD 2025)",
+    "url": "https://doi.org/10.1145/3711896.3736570",
+    "type": "paper",
+    "accessed": "2026-11-30",
+    "supports": "Agent evaluation taxonomy; enterprise reliability, long-horizon interaction and compliance are under-served.",
+    "confidence": "high"
+  },
+  {
+    "id": "S75",
+    "title": "Beyond Static Interrupts: Context-Aware Human-in-the-Loop as a Cognitive Process for Trustworthy LLM Agents (Kim, Jan 2026)",
+    "url": "https://doi.org/10.36227/techrxiv.176857875.58164328/v1",
+    "type": "paper",
+    "accessed": "2026-11-30",
+    "supports": "LLMs as proposers, not decision-makers; human intervention as a first-class event with pause, resume and trace.",
+    "confidence": "medium"
+  }
+]

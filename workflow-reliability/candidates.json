@@ -1,0 +1,642 @@
+{
+  "generated": "2026-11-30",
+  "criteria": [
+    "stability",
+    "exactness",
+    "model_agnosticism",
+    "creation_speed",
+    "dx",
+    "observability",
+    "ecosystem",
+    "maturity",
+    "license",
+    "ops_cost"
+  ],
+  "base_weights": {
+    "stability": 22,
+    "exactness": 16,
+    "model_agnosticism": 10,
+    "creation_speed": 10,
+    "dx": 10,
+    "observability": 7,
+    "ecosystem": 4,
+    "maturity": 7,
+    "license": 8,
+    "ops_cost": 6
+  },
+  "profile_weights": {
+    "base": {
+      "stability": 22,
+      "exactness": 16,
+      "model_agnosticism": 10,
+      "creation_speed": 10,
+      "dx": 10,
+      "observability": 7,
+      "ecosystem": 4,
+      "maturity": 7,
+      "license": 8,
+      "ops_cost": 6
+    },
+    "stability_first": {
+      "stability": 30,
+      "exactness": 16,
+      "model_agnosticism": 8,
+      "creation_speed": 6,
+      "dx": 8,
+      "observability": 10,
+      "ecosystem": 3,
+      "maturity": 8,
+      "license": 7,
+      "ops_cost": 4
+    },
+    "small_team": {
+      "stability": 18,
+      "exactness": 14,
+      "model_agnosticism": 6,
+      "creation_speed": 14,
+      "dx": 12,
+      "observability": 5,
+      "ecosystem": 3,
+      "maturity": 5,
+      "license": 5,
+      "ops_cost": 18
+    },
+    "speed_first": {
+      "stability": 12,
+      "exactness": 10,
+      "model_agnosticism": 8,
+      "creation_speed": 25,
+      "dx": 15,
+      "observability": 5,
+      "ecosystem": 8,
+      "maturity": 5,
+      "license": 7,
+      "ops_cost": 5
+    },
+    "license_hard": {
+      "stability": 18,
+      "exactness": 14,
+      "model_agnosticism": 10,
+      "creation_speed": 8,
+      "dx": 8,
+      "observability": 5,
+      "ecosystem": 3,
+      "maturity": 7,
+      "license": 20,
+      "ops_cost": 7
+    }
+  },
+  "scored": [
+    {
+      "id": "dbos",
+      "name": "DBOS + Pydantic AI",
+      "verdict": "adopt",
+      "scores": [
+        4,
+        5,
+        5,
+        5,
+        4,
+        3,
+        4,
+        3,
+        4,
+        5
+      ],
+      "reason": "Embedded library, one Postgres, per-step journal, durable waits, first-party Pydantic AI adapter. Adopt with pinned app version and a named recovery owner.",
+      "base_total": 85.6
+    },
+    {
+      "id": "temporal",
+      "name": "Temporal + Pydantic AI",
+      "verdict": "adopt",
+      "scores": [
+        5,
+        4,
+        5,
+        3,
+        3,
+        5,
+        5,
+        5,
+        5,
+        2
+      ],
+      "reason": "Safest under replica loss and deploys; full history and worker versioning. Heaviest ops; certified scale-out path.",
+      "base_total": 85.2
+    },
+    {
+      "id": "hatchet",
+      "name": "Hatchet + Pydantic AI",
+      "verdict": "watch",
+      "scores": [
+        2,
+        4,
+        5,
+        4,
+        4,
+        5,
+        5,
+        4,
+        5,
+        4
+      ],
+      "reason": "MIT engine with dashboard and limits, but approval-gated runs stalled at scale and issue #4969 closed without a visible fix. Re-test before money.",
+      "base_total": 77.0
+    },
+    {
+      "id": "restate",
+      "name": "Restate + Pydantic AI",
+      "verdict": "pilot",
+      "scores": [
+        4,
+        4,
+        5,
+        4,
+        3,
+        3,
+        4,
+        4,
+        1,
+        5
+      ],
+      "reason": "Best per-client model via virtual objects and a single binary, blocked by BSL 1.1. Re-enter if the licence constraint changes.",
+      "base_total": 75.0
+    },
+    {
+      "id": "prefect",
+      "name": "Prefect + Pydantic AI",
+      "verdict": "pilot",
+      "scores": [
+        2,
+        3,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        3
+      ],
+      "reason": "Apache-2.0 Python orchestrator with embedded workers and pause/suspend. Result caching is not journal replay; pause skip bug and RCE CVEs require testing.",
+      "base_total": 70.4
+    },
+    {
+      "id": "inngest",
+      "name": "Inngest (Python SDK)",
+      "verdict": "reject",
+      "scores": [
+        2,
+        3,
+        4,
+        4,
+        3,
+        4,
+        4,
+        3,
+        1,
+        3
+      ],
+      "reason": "SSPL 1.0, not OSI. Self-host has open memory, multi-replica routing and pause-aggregator defects.",
+      "base_total": 58.6
+    },
+    {
+      "id": "langgraph",
+      "name": "LangGraph + checkpointer",
+      "verdict": "pilot",
+      "scores": [
+        2,
+        2,
+        5,
+        4,
+        3,
+        3,
+        3,
+        5,
+        5,
+        4
+      ],
+      "reason": "Strong agent graph, but the checkpointer is persistence, not a durable side-effect journal. Known write-loss and re-execution issues.",
+      "base_total": 65.6
+    },
+    {
+      "id": "n8n",
+      "name": "n8n",
+      "verdict": "reject",
+      "scores": [
+        1,
+        1,
+        4,
+        5,
+        4,
+        2,
+        4,
+        5,
+        1,
+        4
+      ],
+      "reason": "Fastest authoring, but Sustainable Use licence, no multi-tenant embedding without a commercial agreement, weak typing and audit.",
+      "base_total": 53.0
+    },
+    {
+      "id": "build",
+      "name": "Thin Postgres journal (build)",
+      "verdict": "watch",
+      "scores": [
+        3,
+        3,
+        5,
+        2,
+        3,
+        2,
+        2,
+        5,
+        5,
+        5
+      ],
+      "reason": "Viable for one fixed DAG, but you rebuild recovery, versioning, idempotency and replay. Useful baseline, not a platform.",
+      "base_total": 68.2
+    },
+    {
+      "id": "trigger",
+      "name": "Trigger.dev v4",
+      "verdict": "reject",
+      "scores": [
+        3,
+        2,
+        2,
+        4,
+        4,
+        5,
+        4,
+        4,
+        5,
+        2
+      ],
+      "reason": "TypeScript-first; self-host has no checkpoints, warm starts or autoscaling; Python is a partial runtime.",
+      "base_total": 65.8
+    }
+  ],
+  "cut": [
+    {
+      "name": "Conductor OSS 3.34",
+      "category": "server engine",
+      "license": "Apache-2.0",
+      "reason": "Durable and active, but a Java server plus JSON-defined workflows; ops and authoring cost."
+    },
+    {
+      "name": "Absurd",
+      "category": "Postgres-native",
+      "license": "Apache-2.0",
+      "reason": "2,582 stars, described as an experiment; no global concurrency limits; too young."
+    },
+    {
+      "name": "pgtask",
+      "category": "Postgres-native",
+      "license": "check repo",
+      "reason": "125 stars, new, Pydantic AI adapter; not enough production evidence."
+    },
+    {
+      "name": "Golem",
+      "category": "WASM runtime",
+      "license": "BSL 1.1",
+      "reason": "Durable WASM VMs are elegant; BSL and a different execution model."
+    },
+    {
+      "name": "Windmill 1.89",
+      "category": "script platform",
+      "license": "AGPL + EE",
+      "reason": "Fast Python scripts and approvals; AGPL copyleft and no typed money contract."
+    },
+    {
+      "name": "Airflow 3.1",
+      "category": "DAG orchestrator",
+      "license": "Apache-2.0",
+      "reason": "HITL operator is real, but a DAG scheduler is the wrong abstraction for an agent loop."
+    },
+    {
+      "name": "Dagster / Flyte / Kestra / Argo",
+      "category": "data orchestrators",
+      "license": "Apache-2.0",
+      "reason": "Asset, batch and Kubernetes models; no interactive client-money approval flow."
+    },
+    {
+      "name": "Dify 1.20",
+      "category": "LLM app builder",
+      "license": "modified Apache",
+      "reason": "Multi-tenant operation requires written permission; direct conflict with the product model."
+    },
+    {
+      "name": "Langflow / Flowise / Activepieces",
+      "category": "low-code",
+      "license": "MIT/Apache + EE",
+      "reason": "Flowise archived; the others lack typed contracts and an independent ledger."
+    },
+    {
+      "name": "Vercel WDK 5.8",
+      "category": "TS directives",
+      "license": "Apache-2.0",
+      "reason": "Language-level durability is the right idea in the wrong language for this backend."
+    },
+    {
+      "name": "Cloudflare Workflows",
+      "category": "serverless",
+      "license": "proprietary",
+      "reason": "Cheap idle waits; Workers lock-in and no self-host."
+    },
+    {
+      "name": "AWS Lambda durable functions",
+      "category": "serverless",
+      "license": "proprietary",
+      "reason": "One-year suspend and pay-only-active is compelling; cloud lock-in and step limits."
+    },
+    {
+      "name": "OpenAI Agents SDK / Google ADK / Microsoft Agent Framework",
+      "category": "agent frameworks",
+      "license": "MIT/Apache",
+      "reason": "Viable agent layers, but no independent journal and stronger vendor gravity than Pydantic AI."
+    },
+    {
+      "name": "CrewAI 1.15",
+      "category": "multi-agent",
+      "license": "MIT",
+      "reason": "Role-based multi-agent loops are the opposite of a pinned, auditable step graph."
+    },
+    {
+      "name": "Mastra / BAML",
+      "category": "TS / DSL",
+      "license": "Apache-2.0",
+      "reason": "Good typing and prompts; not the Python runtime."
+    },
+    {
+      "name": "Camunda 8.10",
+      "category": "BPMN",
+      "license": "proprietary",
+      "reason": "Compliance workflows; not LLM-native, heavy, and licence-blocked."
+    }
+  ],
+  "sensitivity": {
+    "base": [
+      {
+        "id": "dbos",
+        "rank": 1,
+        "total": 85.6
+      },
+      {
+        "id": "temporal",
+        "rank": 2,
+        "total": 85.2
+      },
+      {
+        "id": "hatchet",
+        "rank": 3,
+        "total": 77.0
+      },
+      {
+        "id": "restate",
+        "rank": 4,
+        "total": 75.0
+      },
+      {
+        "id": "prefect",
+        "rank": 5,
+        "total": 70.4
+      },
+      {
+        "id": "build",
+        "rank": 6,
+        "total": 68.2
+      },
+      {
+        "id": "trigger",
+        "rank": 7,
+        "total": 65.8
+      },
+      {
+        "id": "langgraph",
+        "rank": 8,
+        "total": 65.6
+      },
+      {
+        "id": "inngest",
+        "rank": 9,
+        "total": 58.6
+      },
+      {
+        "id": "n8n",
+        "rank": 10,
+        "total": 53.0
+      }
+    ],
+    "stability_first": [
+      {
+        "id": "temporal",
+        "rank": 1,
+        "total": 88.8
+      },
+      {
+        "id": "dbos",
+        "rank": 2,
+        "total": 83.2
+      },
+      {
+        "id": "restate",
+        "rank": 3,
+        "total": 74.6
+      },
+      {
+        "id": "hatchet",
+        "rank": 4,
+        "total": 73.6
+      },
+      {
+        "id": "prefect",
+        "rank": 5,
+        "total": 67.0
+      },
+      {
+        "id": "build",
+        "rank": 6,
+        "total": 67.0
+      },
+      {
+        "id": "trigger",
+        "rank": 7,
+        "total": 66.2
+      },
+      {
+        "id": "langgraph",
+        "rank": 8,
+        "total": 62.0
+      },
+      {
+        "id": "inngest",
+        "rank": 9,
+        "total": 56.6
+      },
+      {
+        "id": "n8n",
+        "rank": 10,
+        "total": 47.0
+      }
+    ],
+    "small_team": [
+      {
+        "id": "dbos",
+        "rank": 1,
+        "total": 88.4
+      },
+      {
+        "id": "restate",
+        "rank": 2,
+        "total": 78.4
+      },
+      {
+        "id": "hatchet",
+        "rank": 3,
+        "total": 76.6
+      },
+      {
+        "id": "temporal",
+        "rank": 4,
+        "total": 76.0
+      },
+      {
+        "id": "build",
+        "rank": 5,
+        "total": 69.2
+      },
+      {
+        "id": "prefect",
+        "rank": 6,
+        "total": 68.6
+      },
+      {
+        "id": "langgraph",
+        "rank": 7,
+        "total": 66.4
+      },
+      {
+        "id": "trigger",
+        "rank": 8,
+        "total": 63.2
+      },
+      {
+        "id": "inngest",
+        "rank": 9,
+        "total": 60.0
+      },
+      {
+        "id": "n8n",
+        "rank": 10,
+        "total": 59.6
+      }
+    ],
+    "speed_first": [
+      {
+        "id": "dbos",
+        "rank": 1,
+        "total": 87.6
+      },
+      {
+        "id": "hatchet",
+        "rank": 2,
+        "total": 80.8
+      },
+      {
+        "id": "temporal",
+        "rank": 3,
+        "total": 79.0
+      },
+      {
+        "id": "prefect",
+        "rank": 4,
+        "total": 75.2
+      },
+      {
+        "id": "restate",
+        "rank": 5,
+        "total": 74.4
+      },
+      {
+        "id": "trigger",
+        "rank": 6,
+        "total": 70.8
+      },
+      {
+        "id": "langgraph",
+        "rank": 7,
+        "total": 69.6
+      },
+      {
+        "id": "n8n",
+        "rank": 8,
+        "total": 66.6
+      },
+      {
+        "id": "inngest",
+        "rank": 9,
+        "total": 64.0
+      },
+      {
+        "id": "build",
+        "rank": 10,
+        "total": 62.4
+      }
+    ],
+    "license_hard": [
+      {
+        "id": "temporal",
+        "rank": 1,
+        "total": 86.6
+      },
+      {
+        "id": "dbos",
+        "rank": 2,
+        "total": 85.4
+      },
+      {
+        "id": "hatchet",
+        "rank": 3,
+        "total": 80.4
+      },
+      {
+        "id": "prefect",
+        "rank": 4,
+        "total": 74.6
+      },
+      {
+        "id": "build",
+        "rank": 5,
+        "total": 74.4
+      },
+      {
+        "id": "langgraph",
+        "rank": 6,
+        "total": 71.4
+      },
+      {
+        "id": "trigger",
+        "rank": 7,
+        "total": 69.0
+      },
+      {
+        "id": "restate",
+        "rank": 8,
+        "total": 68.8
+      },
+      {
+        "id": "inngest",
+        "rank": 9,
+        "total": 53.6
+      },
+      {
+        "id": "n8n",
+        "rank": 10,
+        "total": 49.8
+      }
+    ]
+  },
+  "notes": "Scores are 1-5 engineering judgements grounded in the cited evidence, not benchmarks. Totals are weighted averages x20."
+}

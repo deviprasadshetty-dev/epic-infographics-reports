@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Durable Workflow Architecture — Decision Report</title>
+<meta name="description" content="A decision-grade evaluation of durable workflow runtimes and agent layers for a Python, client-money workflow platform. Verified 30 November 2026.">
+<style>
+/* ============ tokens ============ */
+:root{
+  color-scheme: light;
+  --bg:#f5f1e8;
+  --bg2:#ece5d8;
+  --panel:#fffdf7;
+  --panel2:#faf6ec;
+  --ink:#191510;
+  --ink2:#3b342a;
+  --muted:#675d50;
+  --faint:#857a68;
+  --line:#ddd3c2;
+  --line2:#c8bba5;
+  --accent:#b4441f;
+  --accent2:#145c56;
+  --accent3:#8a6414;
+  --accent-soft:#f7e4da;
+  --accent2-soft:#dcece9;
+  --ok:#2c6b3f;
+  --ok-soft:#e2efe5;
+  --warn:#8a5a10;
+  --warn-soft:#f7ecd6;
+  --bad:#9d2a1c;
+  --bad-soft:#f6ded9;
+  --code:#17130e;
+  --code-ink:#eee5d6;
+  --shadow:0 1px 1px rgba(25,21,16,.04), 0 12px 32px rgba(25,21,16,.07);
+  --radius:4px;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Code","Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+  --measure:72ch;
+}
+html[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0f0d0a;
+  --bg2:#15120d;
+  --panel:#18140f;
+  --panel2:#1d1812;
+  --ink:#f1e9db;
+  --ink2:#d3c7b4;
+  --muted:#b0a38c;
+  --faint:#8d8069;
+  --line:#2e271d;
+  --line2:#443a2c;
+  --accent:#e57b4f;
+  --accent2:#5cbdb0;
+  --accent3:#d0a24a;
+  --accent-soft:#2a1a13;
+  --accent2-soft:#102724;
+  --ok:#6fbf85;
+  --ok-soft:#12251a;
+  --warn:#d8a34c;
+  --warn-soft:#271d0e;
+  --bad:#f08b78;
+  --bad-soft:#2a1512;
+  --code:#0a0907;
+  --code-ink:#e9dfcf;
+  --shadow:0 1px 1px rgba(0,0,0,.4), 0 18px 40px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.62;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent);color:#fff}
+a{color:var(--accent2);text-decoration-thickness:1px;text-underline-offset:2px}
+a:hover{color:var(--accent)}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacing:-.01em;margin:0}
+p{margin:0 0 1em}
+ul,ol{margin:0 0 1em;padding-left:1.25em}
+li{margin:.28em 0}
+small{font-size:.82rem}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:#fff;padding:.7em 1em;z-index:200}
+.skip:focus{left:1rem;top:1rem}
+
+/* ============ shell ============ */
+.shell{display:grid;grid-template-columns:284px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);background:var(--panel2);padding:26px 20px 40px;z-index:40;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.brand{display:flex;gap:11px;align-items:flex-start;margin-bottom:22px}
+.mark{width:34px;height:34px;flex:0 0 34px;border:1px solid var(--ink);position:relative}
+.mark:before,.mark:after{content:"";position:absolute;background:var(--accent)}
+.mark:before{left:6px;right:6px;top:15px;height:2px}
+.mark:after{top:6px;bottom:6px;left:15px;width:2px}
+.brand b{display:block;font-family:var(--serif);font-size:1.05rem;line-height:1.2}
+.brand span{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.verdict-chip{border:1px solid var(--line2);background:var(--panel);padding:12px 13px;margin-bottom:22px}
+.verdict-chip .lbl{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.verdict-chip .val{font-family:var(--serif);font-size:1.18rem;margin-top:3px;line-height:1.25}
+.verdict-chip .sub{font-size:.78rem;color:var(--muted);margin-top:4px}
+nav.toc{font-size:.86rem}
+nav.toc .group{font-size:.65rem;letter-spacing:.17em;text-transform:uppercase;color:var(--faint);margin:18px 0 6px}
+nav.toc a{display:grid;grid-template-columns:24px 1fr;gap:6px;padding:5px 7px;color:var(--ink2);text-decoration:none;border-left:2px solid transparent;line-height:1.35}
+nav.toc a .n{font-family:var(--mono);font-size:.7rem;color:var(--faint);padding-top:2px}
+nav.toc a:hover{background:var(--bg2);color:var(--ink)}
+nav.toc a.active{border-left-color:var(--accent);background:var(--panel);color:var(--ink);font-weight:600}
+nav.toc a.active .n{color:var(--accent)}
+.side-foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:.72rem;color:var(--faint);line-height:1.5}
+.main{min-width:0}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 34px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .crumb{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tools{display:flex;gap:8px;align-items:center}
+.btn{font:inherit;font-size:.78rem;background:var(--panel);color:var(--ink2);border:1px solid var(--line2);padding:6px 11px;cursor:pointer;border-radius:2px;white-space:nowrap}
+.btn:hover{border-color:var(--ink);color:var(--ink)}
+.btn:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.navbtn{display:none}
+.progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);width:0;z-index:100}
+.wrap{max-width:1120px;margin:0 auto;padding:0 34px 90px}
+section{padding:54px 0 10px;border-top:1px solid var(--line);scroll-margin-top:64px}
+section:first-of-type{border-top:0}
+.sechead{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.secnum{font-family:var(--mono);font-size:.76rem;color:var(--accent);letter-spacing:.08em}
+h2{font-size:clamp(1.65rem,2.7vw,2.35rem)}
+.dek{font-family:var(--serif);font-size:1.13rem;color:var(--ink2);max-width:var(--measure);margin:8px 0 26px}
+h3{font-size:1.22rem;margin:30px 0 10px}
+h4{font-size:1rem;margin:20px 0 6px;font-family:var(--sans);font-weight:700;letter-spacing:0}
+.lede{font-family:var(--serif);font-size:1.22rem;line-height:1.5;color:var(--ink2)}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.mono{font-family:var(--mono);font-size:.86em}
+.nowrap{white-space:nowrap}
+
+/* ============ hero ============ */
+.memo-banner{background:var(--accent-soft);border:1px solid var(--accent);padding:10px 14px;margin:18px 0 0;font-size:.86rem;color:var(--ink2)}
+.memo-banner a{font-weight:700}
+.hero{padding:38px 0 18px}
+.kicker{display:flex;align-items:center;gap:10px;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.kicker .dot{width:7px;height:7px;background:var(--accent);border-radius:50%}
+h1{font-size:clamp(2.4rem,5.2vw,3.9rem);line-height:.98;letter-spacing:-.025em;max-width:14ch}
+h1 em{font-style:italic;color:var(--accent)}
+.hero .lede{max-width:60ch;margin-top:20px}
+.decision-line{border-left:3px solid var(--accent);background:var(--panel);padding:11px 15px;margin:18px 0 0;font-size:1rem;color:var(--ink2);box-shadow:var(--shadow);max-width:70ch}
+.decision-line b{color:var(--ink)}
+.meta-row{display:flex;flex-wrap:wrap;gap:18px 30px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
+.meta-row b{color:var(--ink);font-weight:600}
+.verdict{display:grid;grid-template-columns:1.35fr 1fr;gap:0;border:1px solid var(--ink);background:var(--panel);margin:30px 0 8px;box-shadow:var(--shadow)}
+.verdict .big{padding:20px 24px;border-right:1px solid var(--line2)}
+.verdict .big .tag{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.verdict .big h2{font-size:clamp(1.5rem,2.4vw,2rem);margin:8px 0 10px}
+.verdict .big p{margin:0;color:var(--ink2);font-size:.95rem}
+.verdict .facts{display:grid;grid-template-columns:1fr;gap:0;padding-top:12px}
+.verdict .fact{padding:13px 18px;border-bottom:1px solid var(--line)}
+.verdict .fact:last-child{border-bottom:0}
+.verdict .fact .k{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.verdict .fact .v{font-size:.9rem;font-weight:600;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:18px 0 0}
+.kpi{background:var(--panel);padding:16px 18px}
+.kpi .v{font-family:var(--serif);font-size:1.8rem;line-height:1;letter-spacing:-.02em}
+.kpi .v small{font-size:.9rem;font-family:var(--sans);color:var(--muted);letter-spacing:0}
+.kpi .k{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:7px}
+
+/* ============ components ============ */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{border:1px solid var(--line);background:var(--panel);padding:20px 22px;box-shadow:var(--shadow)}
+.card h4{margin-top:0}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.card .k{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.callout{border-left:3px solid var(--accent);background:var(--panel);padding:16px 18px;margin:20px 0;box-shadow:var(--shadow)}
+.callout .ct{display:flex;align-items:center;gap:8px;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;font-weight:700;margin-bottom:6px;color:var(--accent)}
+.callout p:last-child,.callout ul:last-child{margin-bottom:0}
+.callout.gotcha{border-left-color:var(--warn)}
+.callout.gotcha .ct{color:var(--warn)}
+.callout.tell{border-left-color:var(--accent2)}
+.callout.tell .ct{color:var(--accent2)}
+.callout.decision{border-left-color:var(--ink);background:var(--panel2)}
+.callout.decision .ct{color:var(--ink)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:.66rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;padding:2px 6px;border:1px solid currentColor;border-radius:2px;vertical-align:1px;white-space:nowrap}
+.c-h{color:var(--ok);background:var(--ok-soft)}
+.c-m{color:var(--warn);background:var(--warn-soft)}
+.c-l{color:var(--bad);background:var(--bad-soft)}
+.verdict-badge{display:inline-block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:3px 7px;border:1px solid}
+.v-adopt{color:var(--ok);background:var(--ok-soft);border-color:var(--ok)}
+.v-pilot{color:var(--warn);background:var(--warn-soft);border-color:var(--warn)}
+.v-watch{color:var(--accent2);background:var(--accent2-soft);border-color:var(--accent2)}
+.v-reject{color:var(--bad);background:var(--bad-soft);border-color:var(--bad)}
+.tag{display:inline-block;font-family:var(--mono);font-size:.68rem;padding:2px 6px;background:var(--bg2);border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.tablewrap{overflow:auto;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel2);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;position:sticky;top:0;z-index:2;white-space:nowrap}
+tbody tr:hover{background:var(--panel2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+caption{caption-side:top;text-align:left;padding:10px 11px;font-size:.78rem;color:var(--muted);border-bottom:1px solid var(--line)}
+.tick{color:var(--ok);font-weight:700}
+.cross{color:var(--bad);font-weight:700}
+.warn{color:var(--warn);font-weight:700}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg2);padding:1px 4px;border:1px solid var(--line)}
+pre{position:relative;background:var(--code);color:var(--code-ink);padding:18px 18px 16px;overflow:auto;font-family:var(--mono);font-size:.79rem;line-height:1.6;border-radius:3px;margin:16px 0;border:1px solid #2a251d}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#8f9c8a}
+pre .k{color:#e6a86b}
+pre .s{color:#a8c9a0}
+.copy{position:absolute;top:8px;right:8px;font:inherit;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;background:#241f17;color:#cdbfa9;border:1px solid #443a2c;padding:4px 8px;cursor:pointer;border-radius:2px}
+.copy:hover{color:#fff;border-color:#7a6a52}
+details{border:1px solid var(--line);background:var(--panel);padding:0;margin:14px 0}
+summary{cursor:pointer;padding:12px 16px;font-weight:600;font-size:.9rem;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"+";font-family:var(--mono);color:var(--accent);margin-right:8px}
+details[open] summary:before{content:"−"}
+details .inner{padding:0 16px 14px;border-top:1px solid var(--line)}
+details .inner>*:first-child{margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.colkey{font-size:.75rem;color:var(--muted);margin:8px 0 0;padding:8px 10px;border:1px dashed var(--line2);background:var(--panel2)}
+.scorewrap{max-height:72vh;overflow:auto}
+.colkey b{color:var(--ink2);letter-spacing:.06em;text-transform:uppercase;font-size:.66rem;margin-right:6px}
+
+/* ============ plain-language layer ============ */
+.simple-only{display:none}
+body.simple .simple-only{display:block}
+body.simple .tech{display:none!important}
+body.simple #scoreTable th.tech,body.simple #scoreTable td.tech{display:none!important}
+.brief{border-top:0;padding-top:34px}
+.brief .kicker{margin-bottom:10px}
+.briefgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:22px 0;box-shadow:var(--shadow)}
+.bcard{background:var(--panel);padding:18px 19px}
+.bcard.rec{background:var(--accent-soft);border-top:3px solid var(--accent)}
+.bottomline{font-family:var(--serif);font-size:1.08rem;line-height:1.45;border-bottom:1px solid var(--ink);padding-bottom:10px;margin:0 0 18px;max-width:75ch}
+.bottomline b{color:var(--accent)}
+.bcard .n{font-family:var(--mono);font-size:.68rem;color:var(--accent);letter-spacing:.08em}
+.bcard h4{margin:4px 0 6px;font-size:.98rem}
+.bcard p{margin:0;font-size:.88rem;color:var(--ink2);line-height:1.55}
+.script{border:1px solid var(--ink);background:var(--panel);padding:20px 24px;margin:22px 0;box-shadow:var(--shadow)}
+.script .k{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.script ol{margin:0;padding-left:1.2em}
+.script li{margin:.4em 0;font-family:var(--serif);font-size:1.02rem;line-height:1.5}
+.glossary{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);background:var(--panel);margin:16px 0}
+.gitem{padding:11px 14px;border-bottom:1px solid var(--line);font-size:.86rem}
+.gitem:nth-child(odd){border-right:1px solid var(--line)}
+.gitem b{display:block;font-size:.8rem;letter-spacing:.02em;margin-bottom:2px}
+.gitem span{color:var(--muted)}
+.plain-note{border-left:3px solid var(--accent2);background:var(--panel);padding:12px 16px;margin:14px 0;font-size:.9rem;color:var(--ink2);box-shadow:var(--shadow)}
+.plain-note b{color:var(--ink)}
+.diff{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}
+.diff .card{border-top:3px solid var(--accent);padding:18px}
+.diff .card .k{color:var(--accent)}
+.research td:first-child{white-space:normal}
+.research .use{color:var(--ink2)}
+@media (max-width:980px){
+  .briefgrid,.diff{grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+  .briefgrid,.diff,.glossary{grid-template-columns:1fr}
+  .gitem:nth-child(odd){border-right:0}
+}
+.chip{font-size:.74rem;padding:4px 9px;border:1px solid var(--line2);background:var(--panel);cursor:pointer;border-radius:2px;color:var(--ink2)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type="search"],select{font:inherit;font-size:.82rem;background:var(--panel);border:1px solid var(--line2);color:var(--ink);padding:7px 9px;border-radius:2px}
+input[type="range"]{width:100%;accent-color:var(--accent);height:18px}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;margin:12px 0 4px}
+.slider{display:grid;grid-template-columns:1fr 46px;gap:8px;align-items:center;font-size:.78rem;padding:3px 0}
+.slider label{color:var(--ink2)}
+.slider output{font-family:var(--mono);font-size:.74rem;text-align:right;color:var(--muted)}
+.slider input{grid-column:1/-1;width:100%}
+.totalbox{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:10px;margin-top:6px;font-size:.78rem;color:var(--muted)}
+.bar{height:7px;background:var(--bg2);border:1px solid var(--line);position:relative;min-width:60px}
+.bar i{display:block;height:100%;background:var(--accent2)}
+.bar.hot i{background:var(--accent)}
+.rank{font-family:var(--serif);font-size:1.1rem;font-weight:600}
+.score{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:700}
+.chartbox{border:1px solid var(--line);background:var(--panel);padding:18px;box-shadow:var(--shadow);margin:16px 0}
+.chartbox h4{margin:0 0 4px}
+.chartbox .cap{font-size:.76rem;color:var(--muted);margin:0 0 10px}
+svg{display:block;max-width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.74rem;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:start}
+.sticky-note{font-family:var(--serif);font-size:1.05rem;color:var(--ink2);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:14px 0;margin:24px 0}
+.listclean{list-style:none;padding:0}
+.listclean li{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.listclean li:last-child{border-bottom:0}
+.listclean .n{font-family:var(--mono);font-size:.72rem;color:var(--accent);padding-top:2px}
+.dive{border:1px solid var(--line);background:var(--panel);margin:26px 0;box-shadow:var(--shadow)}
+.dive .head{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start;padding:20px 22px;border-bottom:1px solid var(--line)}
+.dive .head h3{margin:0 0 4px;font-size:1.35rem}
+.dive .head .sub{font-size:.82rem;color:var(--muted)}
+.dive .scorebig{text-align:right}
+.dive .scorebig .s{font-family:var(--serif);font-size:2.3rem;line-height:1}
+.dive .scorebig .l{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.dive .body{padding:8px 22px 20px}
+.dive .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.meter{display:grid;grid-template-columns:132px 1fr 28px;gap:8px;align-items:center;font-size:.76rem;padding:2px 0}
+.meter .m{height:6px;background:var(--bg2);border:1px solid var(--line)}
+.meter .m i{display:block;height:100%;background:var(--accent2)}
+.meter .v{font-family:var(--mono);font-size:.72rem;text-align:right;color:var(--muted)}
+.footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0 0;font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.toc-toggle{display:none}
+.backdrop{display:none}
+
+/* ============ responsive ============ */
+@media (max-width:1080px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:300px;transform:translateX(-102%);transition:transform .22s ease;box-shadow:var(--shadow)}
+  .sidebar.open{transform:none}
+  .navbtn{display:inline-block}
+  .backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:35}
+  .backdrop.show{display:block}
+  .wrap{padding:0 22px 70px}
+  .topbar{padding:10px 22px}
+}
+@media (max-width:820px){
+  .verdict,.split,.grid2,.grid3,.dive .cols{grid-template-columns:1fr}
+  .verdict .big{border-right:0;border-bottom:1px solid var(--line2)}
+  .kpis{grid-template-columns:1fr 1fr}
+  .sliders{grid-template-columns:1fr}
+  h1{max-width:16ch}
+  .dive .head{grid-template-columns:1fr}
+  .dive .scorebig{text-align:left}
+  .meter{grid-template-columns:112px 1fr 26px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+
+/* ============ print ============ */
+@media print{
+  :root{--bg:#fff;--panel:#fff;--panel2:#fff;--ink:#000;--ink2:#222;--muted:#444;--line:#bbb;--line2:#999;--accent:#000;--accent2:#000;--shadow:none}
+  html[data-theme="dark"]{--bg:#fff;--panel:#fff;--panel2:#fff;--ink:#000;--ink2:#222;--muted:#444;--line:#bbb;--line2:#999;--accent:#000;--accent2:#000;--shadow:none}
+  .sidebar,.topbar,.progress,.navbtn,.backdrop,.copy,.sliders,.toolbar,.chart-controls{display:none!important}
+  .shell{display:block}
+  .wrap{max-width:none;padding:0}
+  section{break-before:page;border-top:0;padding-top:0}
+  section:first-of-type{break-before:auto}
+  .verdict,.card,.dive,.tablewrap,.chartbox,.callout{box-shadow:none;break-inside:avoid}
+  .tablewrap,.scorewrap{overflow:visible;border:0;max-height:none}
+  table{font-size:8pt}
+  th{position:static}
+  details{border:0;padding:0}
+  details>.inner{display:block!important}
+  summary:before{content:""}
+  a{color:#000;text-decoration:underline}
+  a[href^="http"]:after{content:" (" attr(href) ")";font-size:.7em;color:#444;word-break:break-all}
+  body{font-size:10.5pt}
+  h1{font-size:34pt}
+  h2{font-size:20pt}
+  h3{font-size:13pt}
+  pre{background:#f4f4f4;color:#000;border:1px solid #ccc;white-space:pre-wrap}
+}
+</style>
+</head>
+<body class="simple">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="shell">
+<aside class="sidebar" id="sidebar" aria-label="Report navigation">
+  <div class="brand">
+    <div class="mark" aria-hidden="true"></div>
+    <div><b>Durable Workflow Architecture</b><span>Decision report · 30 Nov 2026</span></div>
+  </div>
+  <div class="verdict-chip">
+    <div class="lbl">Verdict</div>
+    <div class="val">Keep our system.<br>Add save points.</div>
+    <div class="sub">Own the proof. Temporal is the backup. 86 / 100; three must-pass checks.</div>
+  </div>
+  <nav class="toc" id="toc" aria-label="Table of contents">
+    <div class="group">Decision</div>
+    <a href="#brief"><span class="n">00</span><span>Board brief</span></a>
+    <a href="#s1"><span class="n">01</span><span>Executive summary</span></a>
+    <a href="#s2"><span class="n">02</span><span>Why it is fragile</span></a>
+    <a href="#s3"><span class="n">03</span><span>What we need</span></a>
+    <a href="#s4"><span class="n">04</span><span>How we researched</span></a>
+    <div class="group">Evidence</div>
+    <a href="#s5"><span class="n">05</span><span>What we compared</span></a>
+    <a href="#s6"><span class="n">06</span><span>The scorecard</span></a>
+    <a href="#s7"><span class="n">07</span><span>The real options</span></a>
+    <a href="#s8"><span class="n">08</span><span>What we tested</span></a>
+    <div class="group">Action</div>
+    <a href="#s9"><span class="n">09</span><span>The design</span></a>
+    <a href="#s10"><span class="n">10</span><span>What is coming</span></a>
+    <a href="#s11"><span class="n">11</span><span>What could go wrong</span></a>
+    <a href="#s12"><span class="n">12</span><span>The plan and ask</span></a>
+    <a href="#s13"><span class="n">13</span><span>Open questions</span></a>
+    <a href="#s14"><span class="n">14</span><span>Sources</span></a>
+  </nav>
+  <div class="side-foot">
+    Evidence cut-off: 30 Nov 2026, 05:30 IST. 51 repositories, 19 packages, 4 independent benchmarks and postmortems, 6 CVE records. No model API was called; no engine other than DBOS was executed.
+  </div>
+</aside>
+<div class="backdrop" id="backdrop"></div>
+<main class="main" id="main">
+<div class="topbar">
+  <div class="row">
+    <button class="btn navbtn" id="navbtn" aria-expanded="false" aria-controls="sidebar">Contents</button>
+    <span class="crumb">Karax / Fin9 · Workflow runtime decision</span>
+  </div>
+  <div class="tools">
+    <button class="btn" id="view" aria-pressed="true" title="Hide code, raw scores and detailed tables">Full detail</button>
+    <button class="btn" id="theme" aria-label="Toggle dark mode">Dark</button>
+    <button class="btn" id="printbtn">Print / PDF</button>
+  </div>
+</div>
+<div class="wrap">
+<div class="memo-banner"><b>Start here:</b> the decision memo is <a href="followup.html">followup.html</a>. This file is the evidence pack behind it; you do not need to read it end to end.</div>
+
+<header class="hero" id="top">
+  <div class="kicker"><span class="dot"></span> Independent architecture review · evidence cut-off 30 Nov 2026</div>
+  <h1>Trust, then <em>speed</em>.</h1>
+  <p class="lede">Karax can already build workflows. The gap is proving that a client-money run happened exactly as approved. This report chooses the smallest technology that makes that proof routine — and keeps the exit open.</p>
+  <p class="decision-line"><b>Recommendation:</b> use a small free save-point library (DBOS) for progress, a typed AI layer (Pydantic AI) for the AI steps, keep the audit book in Karax, and keep Temporal as the tested backup.</p>
+  <div class="meta-row">
+    <span><b>What this is</b> A decision for non-specialists, with the engineering in the back</span>
+    <span><b>What we read</b> Two internal reports, 75 sources, 8 research papers</span>
+    <span><b>What we ran</b> A real crash-recovery test on DBOS 3.7</span>
+    <span><b>What we did not run</b> Temporal, Hatchet, Restate, Prefect</span>
+  </div>
+
+  <div class="verdict" role="group" aria-label="Verdict summary">
+    <div class="big">
+      <div class="tag">Our recommendation</div>
+      <h2>Use DBOS to save progress. Keep the audit book in Karax. Keep Temporal as a tested exit.</h2>
+      <p>Do not rebuild the workflow engine you already have. Put a small, proven save-point library underneath it, keep the proof in our own database, and make the choice reversible with a translator layer. That gives us durability now and an exit later.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><div class="k">Score</div><div class="v">86 / 100 · first of ten</div></div>
+      <div class="fact"><div class="k">Runner-up</div><div class="v">Temporal · 85 / 100</div></div>
+      <div class="fact"><div class="k">Three must-pass checks</div><div class="v">Freeze the version · name a recovery owner · key every write</div></div>
+      <div class="fact"><div class="k">Rejected for client money</div><div class="v">Trigger.dev · Inngest · Restate · n8n · Dify</div></div>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v">133 <small>lines</small></div><div class="k">A working crash-recovery workflow, one database file</div></div>
+    <div class="kpi"><div class="v">0 <small>duplicates</small></div><div class="k">Finished steps skipped; a repeat send was blocked</div></div>
+    <div class="kpi"><div class="v">2,000 <small>/ 2,000</small></div><div class="k">DBOS runs finished in an independent approval test</div></div>
+    <div class="kpi"><div class="v">0.4 <small>points</small></div><div class="k">The gap to Temporal. That is the real story</div></div>
+  </div>
+</header>
+
+<section id="brief" class="brief">
+  <div class="kicker"><span class="dot"></span> Board brief · three-minute read</div>
+  <h2>The decision in one page</h2>
+  <p class="dek">If you read nothing else, read this. The engineering detail starts in section 01 and is optional.</p>
+  <p class="bottomline"><b>Bottom line:</b> keep what we have, add save points (so a crashed run resumes) and an audit book (our own record), and prove it on one client before rollout.</p>
+  <p class="small muted" style="margin-top:-8px">Three names appear in this report: <b>DBOS</b> is the save-point library; <b>Pydantic AI</b> is the AI-step layer; <b>Temporal</b> is the backup engine.</p>
+
+  <div class="briefgrid">
+    <div class="bcard"><div class="n">01</div><h4>What we are deciding</h4><p>Whether to keep the current workflow system, replace it, or put a smaller, proven layer underneath it.</p></div>
+    <div class="bcard rec"><div class="n">02</div><h4>What we recommend</h4><p>Keep the existing system. Add a free save-point library underneath it. Use a structured AI layer that checks every output. Keep a backup engine tested.</p></div>
+    <div class="bcard"><div class="n">03</div><h4>Why this one</h4><p>It is the smallest change that survives a crash. In our test, a run was stopped mid-way, restarted, skipped its finished work, waited for a human, and sent once.</p></div>
+    <div class="bcard"><div class="n">04</div><h4>What it costs</h4><p>One managed database and an estimated two engineer-months for the pilot. The save-point library is free. The optional dashboard is about $500 a month later.</p></div>
+    <div class="bcard"><div class="n">05</div><h4>What we get</h4><p>Runs that survive restarts and releases, an audit trail we own, approvals that can wait days, and freedom to change AI providers and engines.</p></div>
+    <div class="bcard"><div class="n">06</div><h4>What could go wrong</h4><p>The library does not automatically recover work from a server that has died, and a software release can leave waiting approvals stuck unless we freeze the version. Both are must-pass checks before launch.</p></div>
+  </div>
+
+  <div class="script">
+    <div class="k">If you only say five sentences</div>
+    <ol>
+      <li>Today a workflow can look finished while nobody can prove what happened.</li>
+      <li>We are adding two things: save points for the run, and a separate audit book that we own.</li>
+      <li>The save-point layer is a small free library, not a new platform.</li>
+      <li>The audit book stays in Karax, so we can answer a regulator without asking a vendor.</li>
+      <li>We will prove it on one client's five workflows before anyone else is touched.</li>
+    </ol>
+  </div>
+
+  <h3>Words we use</h3>
+  <div class="glossary">
+    <div class="gitem"><b>Durable execution</b><span>Save points in a video game. If the process dies, it restarts from the last finished step, not the beginning.</span></div>
+    <div class="gitem"><b>Journal</b><span>The save file. It keeps a run alive across a crash; it is not the audit book.</span></div>
+    <div class="gitem"><b>Ledger</b><span>The audit book. One row for every step, tool call, check and approval. Karax owns it.</span></div>
+    <div class="gitem"><b>Idempotency key</b><span>A receipt number. If a retry asks to send the same email again, the system sees the receipt and does nothing.</span></div>
+    <div class="gitem"><b>Verifier</b><span>A proofreader for numbers. It blocks the document if a figure does not match the source.</span></div>
+    <div class="gitem"><b>Model-agnostic</b><span>A universal power adapter. We can change the AI provider without rewiring the workflow.</span></div>
+    <div class="gitem"><b>Adapter</b><span>The translator between our agent code and the engine. It lets us change engines without rewriting the agent.</span></div>
+    <div class="gitem"><b>Human approval</b><span>A required sign-off. It is a step in the workflow, not a reminder in a prompt.</span></div>
+  </div>
+
+  <div class="callout decision">
+    <div class="ct">The ask</div>
+    <p>Approve three things: a two-week pilot, one managed Postgres, and one pilot client with five real workflows. No client-facing change until the pilot passes the five tests in section 08.</p>
+  </div>
+
+  <p class="small muted">A note on honesty: the report separates what we verified, what we read, and what we did not run. It names the failures of the recommended option, not only its strengths.</p>
+</section>
+
+<section id="s1">
+  <div class="sechead"><span class="secnum">01</span><h2>Executive summary</h2></div>
+  <p class="dek">The recommendation, the business case, and the one risk that would change it.</p>
+
+  <div class="split">
+    <div>
+      <p class="lede">Keep Karax as the system of record. Add DBOS to save progress. Use Pydantic AI for the AI steps. Keep Temporal tested as an exit.</p>
+      <p>This is not a rebuild. It is a smaller change than replacing the workflow engine: a free Python library under the existing service, plus a proof layer we own. It fixes the failures that matter to clients — a run that dies mid-way, a number that is wrong, an approval that is skipped, an email that is sent twice.</p>
+      <p>The evidence is a real test, not a vendor demo. We killed a run inside a step, restarted it, and watched it skip its finished work, wait for a human, and send once. The same pattern finished 2,000 parked approvals in an independent test with no duplicates.</p>
+      <p>The risk is specific. DBOS does not automatically recover another server's work, and a deploy can strand waiting runs unless the version is pinned. If we do not own those two settings, the recommendation is wrong. That is why they are launch gates, not best practice.</p>
+    </div>
+    <div class="card">
+      <div class="k">At a glance</div>
+      <table style="font-size:.84rem">
+        <tbody>
+          <tr><td><b>Decision</b></td><td>Keep Karax; add DBOS; Pydantic AI for AI steps</td></tr>
+          <tr><td><b>Pilot</b></td><td>One client, five workflows, two weeks</td></tr>
+          <tr><td><b>Cost</b></td><td>One hosted Postgres; low monthly run cost</td></tr>
+          <tr><td><b>Payoff</b></td><td>Runs survive crashes and deploys; audit trail we own</td></tr>
+          <tr><td><b>Main risk</b></td><td>Recovery and deploy settings, not the engine</td></tr>
+          <tr><td><b>Exit</b></td><td>Temporal, same agent code, same ledger</td></tr>
+          <tr><td><b>Ask</b></td><td>Approve pilot, database, and pilot client</td></tr>
+        </tbody>
+      </table>
+      <p class="small muted" style="margin:12px 0 0">Every claim is sourced in section 14. Scores move with the sliders in section 06.</p>
+    </div>
+  </div>
+
+  <div class="callout decision">
+    <div class="ct">Decision in one sentence</div>
+    <p>Buy the save points, own the proof: DBOS keeps the run alive, Pydantic AI keeps the AI steps swappable, and Karax keeps the version, the ledger, the verifier and the approval record that no engine can give us.</p>
+  </div>
+</section>
+
+<section id="s2">
+  <div class="sechead"><span class="secnum">02</span><h2>Why the current system is fragile</h2></div>
+  <p class="dek">Five causes, not symptoms. The first four are in the audit; the fifth appears when we add the fix.</p>
+  <p class="plain-note"><b>In one sentence:</b> the system decides at run time what should have been fixed when the workflow was saved, so the same input can produce a different run.</p>
+
+  <p>The two source documents agree on the failure surface: run-time model routing, run-time tool search, soft string contracts, in-memory runs, five-minute approvals, three copies of the definition, no eval gate. <a href="#src-S01">[S01]</a> <a href="#src-S02">[S02]</a> They disagree on whether to replace the executor. The audit says replace OneChat; the design says keep it and replace the contract. The design wins on migration risk, but neither document closes the recovery gap that appears once DBOS is introduced.</p>
+
+  <div class="tablewrap">
+    <table>
+      <caption>Root causes, not symptoms. Evidence is cited to the source document section.</caption>
+      <thead><tr><th style="width:18%">Root cause</th><th style="width:38%">What it produces</th><th style="width:44%">Why the obvious fix misses it</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>RC1 · Run-time decisions</b><br><span class="small muted">Audit §05, causes 01–03</span></td>
+          <td>The same input can select a different model, a different tool, or a different plan on the next run. Reproducibility is impossible even when the spec is unchanged.</td>
+          <td>Pinning the model in the prompt is not pinning. The router, the fallback and the tool search all live outside the saved version. The decision must move to publish time, not into a stricter prompt.</td>
+        </tr>
+        <tr>
+          <td><b>RC2 · No immutable identity</b><br><span class="small muted">Audit §09, §11</span></td>
+          <td>Editing a workflow changes history in place. A run cannot be reconstructed from its version alone, and three copies of the definition drift.</td>
+          <td>Adding a version column is not enough. The run must pin a compiled spec hash, the schema bundle hash, the model IDs, the tool slugs and versions, the prompt version and the run clock.</td>
+        </tr>
+        <tr>
+          <td><b>RC3 · No application-owned ledger</b><br><span class="small muted">Audit §11, trust conditions 02 and 05</span></td>
+          <td>Run state dies with the runtime process. Replay requires asking OneChat. An auditor cannot reconstruct the timeline from Karax alone.</td>
+          <td>A durable journal is not an audit log. DBOS will keep the run alive; it will not give you one row per step attempt, tool call, verification and approval. Those rows are the product.</td>
+        </tr>
+        <tr>
+          <td><b>RC4 · No exactness gate</b><br><span class="small muted">Audit §12; Fin9 §01</span></td>
+          <td>A schema-valid draft can narrate, round or invent a figure and still reach the advisor. The verifier is advisory, not blocking.</td>
+          <td>A token-presence check is not a render check. The PoC in §08 delivered a body with two unrendered placeholders because the verifier ran on the draft, not the rendered artifact.</td>
+        </tr>
+        <tr>
+          <td><b>RC5 · Unnamed recovery owner</b><br><span class="small muted">New in this review; S03, S04, S07</span></td>
+          <td>On default settings DBOS recovers only the executor's own PENDING work, and a code-hash app version refuses to resume runs started on the previous version. A replica loss or a deploy strands approvals.</td>
+          <td>Adding DBOS satisfies crash recovery on one node and creates a new distributed failure mode. The design needs a stable executor ID, a pinned application version and a survivor that calls <span class="mono">recover_workflows</span> — or Conductor, which is proprietary.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>What the prior reports got right — and what is now stale</h3>
+  <div class="tablewrap">
+    <table>
+      <caption>Re-verified against live sources on 30 Nov 2026. A stale claim is more dangerous than a missing one because it looks settled.</caption>
+      <thead><tr><th style="width:26%">Prior claim</th><th style="width:14%">Status</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>DBOS is MIT and fits the Python runtime</td><td><span class="badge c-h">Holds</span></td><td>MIT library, 3.7.0 (24 Nov 2026), SQLite for development and Postgres for production. <a href="#src-S05">[S05]</a></td></tr>
+        <tr><td>DBOS needs no new service beyond Postgres</td><td><span class="badge c-h">Holds</span></td><td>In-process library; my PoC ran with a single SQLite file. <a href="#src-S05">[S05]</a></td></tr>
+        <tr><td>Trigger.dev is TypeScript-first and adds a second state store</td><td><span class="badge c-h">Holds</span></td><td>Self-hosted Docker explicitly has no checkpoint support, no warm starts, no autoscaling. <a href="#src-S53">[S53]</a></td></tr>
+        <tr><td>OTel GenAI has no tagged releases and is all Development</td><td><span class="badge c-l">Stale</span></td><td>v0.1.0 shipped 21 Nov 2026 with breaking changes. Still 0.x; still not a database contract. <a href="#src-S48">[S48]</a></td></tr>
+        <tr><td>DBOS's only distributed-recovery gap is vendor youth</td><td><span class="badge c-l">Incomplete</span></td><td>Recovery is per-executor; deploy strands runs on the default code-hash version. Independent test measured 0/5 resuming. <a href="#src-S03">[S03]</a> <a href="#src-S04">[S04]</a> <a href="#src-S07">[S07]</a></td></tr>
+        <tr><td>Hatchet is the natural second option</td><td><span class="badge c-m">Conditional</span></td><td>Stuck approval-gated runs at scale; issue #4969 closed without a visible fix. Do not put client money on it yet. <a href="#src-S08">[S08]</a> <a href="#src-S07">[S07]</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout gotcha">
+    <div class="ct">What the blogs don't tell you</div>
+    <p>Every engine tested in the independent soak re-sent <b>one to three external writes</b> after a restart. The engine cannot know whether a timed-out call landed. Durability does not give you exactly-once side effects; an idempotency key and an <span class="mono">unknown</span> reconciliation state do. <a href="#src-S07">[S07]</a></p>
+  </div>
+</section>
+
+<section id="s3">
+  <div class="sechead"><span class="secnum">03</span><h2>What we need it to do</h2></div>
+  <p class="dek">Six must-haves, five should-haves, and the weights that drive the scorecard.</p>
+  <p class="plain-note"><b>In one sentence:</b> we need a workflow that can be pinned, proved, approved and replayed — in Python, with one extra database.</p>
+
+    <ul class="listclean simple-only" style="margin:14px 0 18px">
+    <li><span class="n">01</span><span><b>Python, one extra database.</b> No new language or platform team.</span></li>
+    <li><span class="n">02</span><span><b>A run we can pin and replay.</b> Same version, same inputs, same result.</span></li>
+    <li><span class="n">03</span><span><b>An audit book we own.</b> Answer "what happened" without asking the vendor.</span></li>
+    <li><span class="n">04</span><span><b>Approvals that wait days.</b> A sign-off is a step, not a five-minute prompt.</span></li>
+    <li><span class="n">05</span><span><b>Numbers that never pass through the AI.</b> A verifier blocks the document on a mismatch.</span></li>
+    <li><span class="n">06</span><span><b>A permissive licence and self-hosting.</b> No SSPL, BSL or multi-tenant restriction.</span></li>
+  </ul>
+  <p class="small muted simple-only">The full matrix, with weights and citations, is in Full detail.</p>
+<div class="tech"><div class="tablewrap">
+    <table>
+      <caption>Must = run cannot ship without it. Should = material pain if absent. Nice = differentiator only. Weights sum to 100 and drive §06.</caption>
+      <thead><tr><th style="width:7%">ID</th><th style="width:30%">Requirement</th><th style="width:9%">Class</th><th class="num" style="width:8%">Weight</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">M1</td><td>Python-native execution; no second language runtime on the money path</td><td>Must</td><td class="num">—</td><td>Audit §13; Fin9 p.4</td></tr>
+        <tr><td class="mono">M2</td><td>Durable journal with crash recovery; completed steps do not re-execute</td><td>Must</td><td class="num">22</td><td>Audit §10 rule 07, §13</td></tr>
+        <tr><td class="mono">M3</td><td>Immutable version; every run pins spec hash, model, tool, prompt and schema</td><td>Must</td><td class="num">16</td><td>Audit §09, §11</td></tr>
+        <tr><td class="mono">M4</td><td>Application-owned ledger, replayable without the runtime</td><td>Must</td><td class="num">—</td><td>Audit §11, conditions 02/05</td></tr>
+        <tr><td class="mono">M5</td><td>Human approval as a durable step, multi-day, immutable record</td><td>Must</td><td class="num">—</td><td>Audit §03 cond. 04; Fin9 p.2/p.5</td></tr>
+        <tr><td class="mono">M6</td><td>Deterministic number path; blocking verifier; no model-authored figures</td><td>Must</td><td class="num">—</td><td>Audit §12; ADR-005</td></tr>
+        <tr><td class="mono">M7</td><td>Idempotent external writes; <span class="mono">unknown</span> state reconciled, never blind-retried</td><td>Must</td><td class="num">—</td><td>Audit §10 rule 06, §12</td></tr>
+        <tr><td class="mono">M8</td><td>Model and tool pinning at publish; no runtime router or tool search</td><td>Must</td><td class="num">10</td><td>Audit §05 causes 01–02</td></tr>
+        <tr><td class="mono">M9</td><td>Self-hostable, permissive OSS, no multi-tenant restriction</td><td>Must</td><td class="num">8</td><td>Fin9 p.3; engagement constraint</td></tr>
+        <tr><td class="mono">M10</td><td>At most one new Postgres; MySQL remains the system of record</td><td>Must</td><td class="num">—</td><td>Audit §17</td></tr>
+        <tr><td class="mono">S1</td><td>Step-level observability, tracing and cost per run</td><td>Should</td><td class="num">7</td><td>Audit §16</td></tr>
+        <tr><td class="mono">S2</td><td>Per-client queue and concurrency cap; one client cannot starve another</td><td>Should</td><td class="num">6</td><td>Audit §10 rule 08</td></tr>
+        <tr><td class="mono">S3</td><td>In-flight versioning: deploy without stranding waiting runs</td><td>Should</td><td class="num">—</td><td>Audit §13</td></tr>
+        <tr><td class="mono">S4</td><td>Low learning curve; testable locally; debuggable without a platform team</td><td>Should</td><td class="num">10</td><td>Fin9 p.3; team size</td></tr>
+        <tr><td class="mono">S5</td><td>Replay, dry-run and shadow modes</td><td>Should</td><td class="num">—</td><td>Audit §11</td></tr>
+        <tr><td class="mono">N1</td><td>Visual builder and chat-to-workflow capture</td><td>Nice</td><td class="num">10</td><td>Audit §06, §08</td></tr>
+        <tr><td class="mono">N2</td><td>MCP tool ecosystem and connector breadth</td><td>Nice</td><td class="num">4</td><td>Audit §06, §14</td></tr>
+        <tr><td class="mono">N3</td><td>Serverless scale-to-zero for idle approval waits</td><td>Nice</td><td class="num">—</td><td>Cost sensitivity only</td></tr>
+        <tr><td class="mono">N4</td><td>Standards portability (MCP, A2A, OTel GenAI)</td><td>Nice</td><td class="num">—</td><td>Twelve-month hedge</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+
+  <div class="grid3">
+    <div class="card"><div class="k">Non-negotiable</div><h4>Permissive license</h4><p class="small">A license failure is an elimination, not a penalty. SSPL, BSL and Sustainable Use are source-available, not OSI open source.</p></div>
+    <div class="card"><div class="k">Non-negotiable</div><h4>One new database</h4><p class="small">The design already accepts one Postgres for the journal. Any engine that adds Redis, a registry and object storage fails the ops constraint.</p></div>
+    <div class="card"><div class="k">Non-negotiable</div><h4>Replay without the runtime</h4><p class="small">If the only way to know what happened is to ask the engine, the run is not auditable.</p></div>
+  </div>
+</section>
+
+<section id="s4">
+  <div class="sechead"><span class="secnum">04</span><h2>How we did the research</h2></div>
+  <p class="dek">What was read, what was not, and when new searches stopped producing new candidates.</p>
+  <p class="plain-note"><b>In one sentence:</b> 75 sources across six rounds; the last three produced no new candidate, pattern or material risk.</p>
+
+    <p class="simple-only">We used 75 sources: 26 official documentation pages, 51 repository snapshots, 19 package versions, 8 research papers and 6 security records. Six rounds of searching; the last three added no new candidate, pattern or material risk. The detailed map and the saturation log are in Full detail.</p>
+<div class="tech"><div class="tablewrap">
+    <table>
+      <caption>Coverage map. Counts are distinct sources used in the decision, not search-result hits.</caption>
+      <thead><tr><th style="width:26%">Source type</th><th class="num" style="width:10%">Used</th><th style="width:40%">What it changed</th><th style="width:24%">Confidence</th></tr></thead>
+      <tbody>
+        <tr><td>Official docs and changelogs</td><td class="num">17</td><td>Recovery semantics, version pinning, payload limits, adapter support</td><td><span class="badge c-h">High</span></td></tr>
+        <tr><td>GitHub repositories and issues</td><td class="num">51 repos, 8 issues</td><td>License truth, release cadence, contributor counts, open defects</td><td><span class="badge c-h">High</span></td></tr>
+        <tr><td>Package registries</td><td class="num">19</td><td>Current versions and upload dates; killed a false “LangGraph 2.0” claim</td><td><span class="badge c-h">High</span></td></tr>
+        <tr><td>Independent engineering benchmarks</td><td class="num">1</td><td>Replica loss, deploy-in-flight, 2,000 parked approvals, LOC, DB growth</td><td><span class="badge c-m">Medium</span> <span class="small muted">single team, disclosed method</span></td></tr>
+        <tr><td>Adopter postmortems and migrations</td><td class="num">3</td><td>Temporal cost and complexity; why Nango left; why Daylight left Cloud</td><td><span class="badge c-m">Medium</span></td></tr>
+        <tr><td>Vendor case studies</td><td class="num">2</td><td>DBOS at 2M workflows/day; Notion and Orderful agent harness</td><td><span class="badge c-l">Low</span> <span class="small muted">vendor-authored</span></td></tr>
+        <tr><td>Security databases</td><td class="num">6 CVEs</td><td>Pydantic AI type confusion, Hatchet tenant bypass, Prefect RCE and pause skip</td><td><span class="badge c-h">High</span></td></tr>
+        <tr><td>Funding and ownership</td><td class="num">6</td><td>Temporal scale, DBOS seed-only, Hatchet/Restate raises, n8n/SAP, Langfuse/ClickHouse</td><td><span class="badge c-h">High</span></td></tr>
+        <tr><td>Standards and protocols</td><td class="num">4</td><td>OTel GenAI v0.1.0, MCP 2026-07-28, A2A 1.0.1, CloudEvents</td><td><span class="badge c-h">High</span></td></tr>
+        <tr><td>Community discussion</td><td class="num">3</td><td>Hatchet production experience; DBOS worker scaling; n8n multi-tenant limits</td><td><span class="badge c-l">Low</span> <span class="small muted">anecdotal</span></td></tr>
+        <tr><td>Non-English sources</td><td class="num">4</td><td>Chinese analyses reached the same trilemma: DBOS for small teams, Temporal for ops maturity, Restate for single-binary</td><td><span class="badge c-m">Medium</span></td></tr>
+        <tr><td>Conference talks and papers</td><td class="num">0</td><td>Not covered. No peer-reviewed result was load-bearing; noted as a gap in §13</td><td><span class="badge c-l">Gap</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Saturation log</h3>
+  <div class="tablewrap">
+    <table>
+      <caption>The rule: stop only after three consecutive rounds produce no new candidate, no new pattern and no new material risk.</caption>
+      <thead><tr><th style="width:10%">Round</th><th style="width:34%">Queries and source types</th><th style="width:36%">Yield</th><th style="width:20%">Verdict</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">R1</td><td>Engines, orchestrators, agent frameworks, serverless durable functions, visual builders</td><td>26 candidates; 4 architectures (embedded library, server engine, orchestrator, serverless)</td><td>New candidates</td></tr>
+        <tr><td class="mono">R2</td><td>Agent layers, model gateways, observability, standards</td><td>Pydantic AI's nine-engine adapter; LiteLLM/Bifrost/any-llm; OTel v0.1.0</td><td>New pattern</td></tr>
+        <tr><td class="mono">R3</td><td>“Why we left X”, production stories, postmortems, issue trackers</td><td>Replica-loss and deploy failures; Hatchet stuck approvals; Prefect skipped pause; LangGraph write loss</td><td>New risks</td></tr>
+        <tr><td class="mono">R4</td><td>License files, funding, CVEs, acquisitions, archived repos</td><td>SSPL, BSL, Dify multi-tenant, n8n SUL, Flowise archived, Hatchet CVE</td><td>New risks, no new candidate</td></tr>
+        <tr><td class="mono">R5</td><td>Regional sources, standards releases, vendor pricing, finalist re-verification</td><td>Chinese analyses confirmed the same shortlist; MCP/A2A/OTel versions; Temporal pricing</td><td>Confirmation only</td></tr>
+        <tr><td class="mono">R6</td><td>Aether live re-read of the six load-bearing pages</td><td>Numbers and issue states matched; no new candidate, pattern or risk</td><td>Confirmation only</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+  <p class="small muted">Saturation met at R6: three consecutive rounds (R4–R6) added no new candidate and no new architectural pattern; R5 and R6 added no new material risk. Remaining uncertainty is concentrated in single-team benchmark transferability and in unexecuted engines, both disclosed in §13.</p>
+</section>
+
+<section id="s5">
+  <div class="sechead"><span class="secnum">05</span><h2>What we compared</h2></div>
+  <p class="dek">Twenty-six options, ten scored, and a stated reason for every cut.</p>
+  <p class="plain-note"><b>In one sentence:</b> the shortlist is DBOS, Temporal, Hatchet, Restate and Prefect, with Pydantic AI as the agent layer rather than a runtime.</p>
+
+    <p class="simple-only">Ten options were scored: DBOS, Temporal, Hatchet, Restate, Prefect, Inngest, Pydantic AI, LangGraph, n8n, and build-your-own. The cuts that matter: Inngest is SSPL, Restate is BSL, Dify forbids multi-tenant use without permission, and n8n is internal-use only. Trigger.dev, Vercel and Cloudflare are TypeScript-first; Airflow, Dagster and Conductor are the wrong shape. The full 26-row table is in Full detail.</p>
+<div class="tech"><div class="tablewrap">
+    <table>
+      <caption>Twenty-six candidates across eight categories. “Scored” means it appears in §06; “component” means it is part of the recommended stack but not a runtime finalist.</caption>
+      <thead><tr><th style="width:20%">Candidate</th><th style="width:12%">Category</th><th style="width:13%">License</th><th style="width:41%">Decision and reason</th><th style="width:10%">Status</th></tr></thead>
+      <tbody>
+        <tr><td><b>DBOS Transact</b> 3.7</td><td>Embedded library</td><td>MIT</td><td>Survivor. Python library, one Postgres, per-step journal, queues, recv, Pydantic AI adapter.</td><td><span class="verdict-badge v-adopt">Scored</span></td></tr>
+        <tr><td><b>Temporal</b> 1.32</td><td>Server engine</td><td>MIT</td><td>Survivor. Full event history, worker versioning, safest under replica loss and deploys; heaviest ops.</td><td><span class="verdict-badge v-adopt">Scored</span></td></tr>
+        <tr><td><b>Hatchet</b> 0.120</td><td>Server engine</td><td>MIT</td><td>Survivor with a caveat. Dashboard and engine-enforced limits, but approval-gated runs stalled at scale.</td><td><span class="verdict-badge v-watch">Scored</span></td></tr>
+        <tr><td><b>Restate</b> 1.8</td><td>Single binary</td><td>BSL 1.1</td><td>Survivor on architecture, eliminated from adoption by license. Virtual objects are the best per-client model.</td><td><span class="verdict-badge v-pilot">Scored</span></td></tr>
+        <tr><td><b>Prefect</b> 3.9</td><td>Orchestrator</td><td>Apache-2.0</td><td>Survivor. Embedded workers and pause/suspend are attractive; result caching is not journal replay.</td><td><span class="verdict-badge v-pilot">Scored</span></td></tr>
+        <tr><td><b>Inngest</b> 1.53</td><td>Event engine</td><td>SSPL 1.0</td><td>Eliminated. Not OSI; self-host has open memory, routing and pause defects.</td><td><span class="verdict-badge v-reject">Scored</span></td></tr>
+        <tr><td><b>Pydantic AI</b> 2.77</td><td>Agent layer</td><td>MIT</td><td>Component and finalist. Typed agents; nine durability adapters make the engine swappable.</td><td><span class="verdict-badge v-adopt">Scored</span></td></tr>
+        <tr><td><b>LangGraph</b> 1.2</td><td>Agent graph</td><td>MIT</td><td>Survivor as an agent graph, not as a durable substrate. Checkpointer writes can be lost on failure.</td><td><span class="verdict-badge v-pilot">Scored</span></td></tr>
+        <tr><td><b>n8n</b> 2.49</td><td>Visual builder</td><td>Sustainable Use</td><td>Eliminated from the money path. Fast authoring; multi-tenant embedding needs a commercial license.</td><td><span class="verdict-badge v-reject">Scored</span></td></tr>
+        <tr><td><b>Thin Postgres journal</b></td><td>Build</td><td>Your code</td><td>Baseline. A 3-table journal plus outbox is viable for one fixed DAG; you rebuild recovery and versioning.</td><td><span class="verdict-badge v-watch">Scored</span></td></tr>
+        <tr><td><b>Trigger.dev</b> 4.8</td><td>TS task platform</td><td>Apache-2.0 core</td><td>Eliminated. TS-first; self-host has no checkpoints, warm starts or autoscaling; Python is partial.</td><td><span class="verdict-badge v-reject">Cut</span></td></tr>
+        <tr><td><b>Conductor OSS</b> 3.34</td><td>Server engine</td><td>Apache-2.0</td><td>Cut. Durable and active, but a Java server plus JSON-defined workflows; ops and authoring cost.</td><td><span class="verdict-badge v-reject">Cut</span></td></tr>
+        <tr><td><b>Absurd</b></td><td>Postgres-native</td><td>Apache-2.0</td><td>Cut. 2,582 stars, “an experiment in durability”; no global concurrency limits; too young.</td><td><span class="verdict-badge v-watch">Watch</span></td></tr>
+        <tr><td><b>pgtask</b></td><td>Postgres-native</td><td>Check repo</td><td>Watch. 125 stars, new, Pydantic AI adapter; not enough production evidence.</td><td><span class="verdict-badge v-watch">Watch</span></td></tr>
+        <tr><td><b>Golem</b></td><td>WASM runtime</td><td>BSL 1.1</td><td>Cut. Durable WASM VMs are elegant; BSL and a different execution model.</td><td><span class="verdict-badge v-reject">Cut</span></td></tr>
+        <tr><td><b>Windmill</b> 1.89</td><td>Script platform</td><td>AGPL + EE</td><td>Cut. Fast Python scripts and approvals; AGPL copyleft and no typed money contract.</td><td><span class="verdict-badge v-reject">Cut</span></td></tr>
+        <tr><td><b>Airflow</b> 3.1</td><td>DAG orchestrator</td><td>Apache-2.0</td><td>Cut. HITL operator is real, but a DAG scheduler is the wrong abstraction for an agent loop.</td><td><span class="verdict-badge v-watch">Reference</span></td></tr>
+        <tr><td><b>Dagster / Flyte / Kestra / Argo</b></td><td>Data orchestrators</td><td>Apache-2.0</td><td>Cut. Asset, batch and Kubernetes models; no interactive client-money approval flow.</td><td><span class="verdict-badge v-reject">Cut</span></td></tr>
+        <tr><td><b>Dify</b> 1.20</td><td>LLM app builder</td><td>Modified Apache</td><td>Eliminated. Multi-tenant operation requires written permission; direct conflict with the product model.</td><td><span class="verdict-badge v-reject">Cut</span></td></tr>
+        <tr><td><b>Langflow / Flowise / Activepieces</b></td><td>Low-code</td><td>MIT/Apache + EE</td><td>Cut. Flowise is archived; the others lack typed contracts and an independent ledger.</td><td><span class="verdict-badge v-reject">Cut</span></td></tr>
+        <tr><td><b>Vercel WDK</b> 5.8</td><td>TS directives</td><td>Apache-2.0</td><td>Cut. Language-level durability is the right idea in the wrong language for this backend.</td><td><span class="verdict-badge v-reject">Cut</span></td></tr>
+        <tr><td><b>Cloudflare Workflows</b></td><td>Serverless</td><td>Proprietary</td><td>Cut. Cheap idle waits; Workers lock-in and no self-host.</td><td><span class="verdict-badge v-reject">Cut</span></td></tr>
+        <tr><td><b>AWS Lambda durable functions</b></td><td>Serverless</td><td>Proprietary</td><td>Cut. One-year suspend and pay-only-active is compelling; cloud lock-in and step limits.</td><td><span class="verdict-badge v-watch">Reference</span></td></tr>
+        <tr><td><b>OpenAI Agents SDK / Google ADK / Microsoft Agent Framework</b></td><td>Agent frameworks</td><td>MIT/Apache</td><td>Cut as runtimes. Viable agent layers, but no independent journal and stronger vendor gravity than Pydantic AI.</td><td><span class="verdict-badge v-reject">Cut</span></td></tr>
+        <tr><td><b>CrewAI</b> 1.15</td><td>Multi-agent</td><td>MIT</td><td>Cut. Role-based multi-agent loops are the opposite of a pinned, auditable step graph.</td><td><span class="verdict-badge v-reject">Cut</span></td></tr>
+        <tr><td><b>Mastra / BAML</b></td><td>TS / DSL</td><td>Apache-2.0</td><td>Cut. Good typing and prompts; not the Python runtime.</td><td><span class="verdict-badge v-reject">Cut</span></td></tr>
+      </tbody>
+    </table>
+  </div></div>
+
+  <div class="callout tell">
+    <div class="ct">The cut that matters</div>
+    <p>Restate is the most interesting rejection. Its virtual objects give per-client serialization, durable promises and a single binary — a better natural fit for “one advisor per client” than DBOS queues. The license is the only reason it is not the default, and that is a business constraint, not an engineering one. If the constraint ever changes, re-run this evaluation with Restate first. <a href="#src-S19">[S19]</a> <a href="#src-S21">[S21]</a></p>
+  </div>
+</section>
+<section id="s6">
+  <div class="sechead"><span class="secnum">06</span><h2>The scorecard</h2></div>
+  <p class="dek">Ten options, ten criteria, weights you can move. The near-tie is the finding.</p>
+  <p class="plain-note"><b>In one sentence:</b> DBOS and Temporal are within 0.4 points; everything else is at least eight points behind.</p>
+
+  <div class="card" style="margin-bottom:18px">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <div><div class="k">Weights</div><h4 style="margin:0">Move a slider. The ranking recomputes live.</h4></div>
+      <button class="btn" id="resetw" type="button">Reset to requirements</button>
+    </div>
+    <div class="sliders" id="sliders">
+      <div class="slider"><label for="w0">Stability and recovery</label><output for="w0">22</output><input id="w0" data-w="0" type="range" min="0" max="35" value="22"></div>
+      <div class="slider"><label for="w1">Exactness and money-path fit</label><output for="w1">16</output><input id="w1" data-w="1" type="range" min="0" max="30" value="16"></div>
+      <div class="slider"><label for="w2">Model agnosticism</label><output for="w2">10</output><input id="w2" data-w="2" type="range" min="0" max="20" value="10"></div>
+      <div class="slider"><label for="w3">Workflow creation speed</label><output for="w3">10</output><input id="w3" data-w="3" type="range" min="0" max="25" value="10"></div>
+      <div class="slider"><label for="w4">Developer experience</label><output for="w4">10</output><input id="w4" data-w="4" type="range" min="0" max="20" value="10"></div>
+      <div class="slider"><label for="w5">Observability</label><output for="w5">7</output><input id="w5" data-w="5" type="range" min="0" max="20" value="7"></div>
+      <div class="slider"><label for="w6">Ecosystem and integrations</label><output for="w6">4</output><input id="w6" data-w="6" type="range" min="0" max="15" value="4"></div>
+      <div class="slider"><label for="w7">Maturity and health</label><output for="w7">7</output><input id="w7" data-w="7" type="range" min="0" max="20" value="7"></div>
+      <div class="slider"><label for="w8">License and lock-in</label><output for="w8">8</output><input id="w8" data-w="8" type="range" min="0" max="25" value="8"></div>
+      <div class="slider"><label for="w9">Ops cost and complexity</label><output for="w9">6</output><input id="w9" data-w="9" type="range" min="0" max="25" value="6"></div>
+    </div>
+    <div class="totalbox"><span>Normalised to 100. A zero weight removes the criterion from the total but not from the evidence.</span><span class="mono" id="wsum">100</span></div>
+  </div>
+
+  <div class="row" style="justify-content:space-between;margin:14px 0 6px">
+    <div class="row">
+      <input type="search" id="q" placeholder="Filter stacks, e.g. Python, MIT, server" aria-label="Filter stacks">
+      <button class="chip" data-v="" aria-pressed="true">All</button>
+      <button class="chip" data-v="adopt" aria-pressed="false">Adopt</button>
+      <button class="chip" data-v="pilot" aria-pressed="false">Pilot</button>
+      <button class="chip" data-v="watch" aria-pressed="false">Watch</button>
+      <button class="chip" data-v="reject" aria-pressed="false">Reject</button>
+    </div>
+    <div class="small muted">Click a column header to sort. Raw criteria are 1–5; the total is 0–100.</div>
+  </div>
+  <div class="colkey tech"><b>Columns</b> Stab stability · Exact exactness · Model model agnosticism · Speed creation · DX developer experience · Obs observability · Eco ecosystem · Mature maturity · License lock-in · Ops cost</div>
+
+  <div class="row small muted" style="margin:8px 0 0;gap:16px">
+    <span><b>Adopt</b> recommended</span><span><b>Pilot</b> worth testing</span><span><b>Watch</b> not now</span><span><b>Reject</b> not for client-facing use</span><span>Score 0–100; 85+ is a strong fit.</span>
+  </div>
+  <div class="tablewrap scorewrap">
+    <table id="scoreTable">
+      <caption id="scoreCaption">Base weights from §03. Totals are weighted averages ×20, so 5.00 reads as 100.</caption>
+      <thead>
+        <tr>
+          <th class="num" data-sort="rank" style="width:44px">#</th>
+          <th data-sort="name" style="min-width:190px">Runtime stack</th>
+          <th class="num" data-sort="total" style="width:70px">Score</th>
+          <th data-sort="verdict" style="width:92px">Verdict</th>
+          <th data-sort="why" style="min-width:230px">Why</th>
+          <th class="num tech" data-sort="s0" title="Stability and recovery">Stab</th>
+          <th class="num tech" data-sort="s1" title="Exactness and money-path fit">Exact</th>
+          <th class="num tech" data-sort="s2" title="Model agnosticism">Model</th>
+          <th class="num tech" data-sort="s3" title="Workflow creation speed">Speed</th>
+          <th class="num tech" data-sort="s4" title="Developer experience">DX</th>
+          <th class="num tech" data-sort="s5" title="Observability">Obs</th>
+          <th class="num tech" data-sort="s6" title="Ecosystem and integrations">Eco</th>
+          <th class="num tech" data-sort="s7" title="Maturity and health">Mature</th>
+          <th class="num tech" data-sort="s8" title="License and lock-in">License</th>
+          <th class="num tech" data-sort="s9" title="Ops cost and complexity">Ops</th>
+        </tr>
+      </thead>
+      <tbody id="scoreBody">
+        <tr><td colspan="15" class="small muted">Enable JavaScript to use the interactive table. Base ranking: 1 DBOS + Pydantic AI 86, 2 Temporal + Pydantic AI 85, 3 Hatchet + Pydantic AI 77, 4 Restate + Pydantic AI 75, 5 Prefect + Pydantic AI 70, 6 Thin Postgres journal 68, 7 Trigger.dev 66, 8 LangGraph 66, 9 Inngest 59, 10 n8n 53.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="chartbox">
+      <h4>Weighted score</h4>
+      <p class="cap">Base weights. Length is the weighted average; the number is the 0–100 total.</p>
+      <div id="barChart" role="img" aria-label="Horizontal bar chart of weighted scores"></div>
+    </div>
+    <div class="chartbox">
+      <h4>Stability against creation speed</h4>
+      <p class="cap">Bubble size is the weighted total. The top-right quadrant is the ideal; nothing is there yet.</p>
+      <div id="scatterChart" role="img" aria-label="Scatter plot of stability versus creation speed"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="chartbox">
+      <h4>Top four, criterion by criterion</h4>
+      <p class="cap">A radar makes the trade-off visible: DBOS gives up observability and maturity, Temporal gives up ops cost and speed.</p>
+      <div id="radarChart" role="img" aria-label="Radar chart comparing the top four stacks"></div>
+      <div class="legend"><span><i style="background:#b4441f"></i>DBOS</span><span><i style="background:#145c56"></i>Temporal</span><span><i style="background:#8a6414"></i>Hatchet</span><span><i style="background:#6b5a8a"></i>Restate</span></div>
+    </div>
+    <div class="chartbox">
+      <h4>Sensitivity: rank under five weight profiles</h4>
+      <p class="cap">Lines are stacks; position is rank. A recommendation that only wins under one profile is not robust.</p>
+      <div id="bumpChart" role="img" aria-label="Bump chart of ranks under five weight profiles"></div>
+      <div class="legend" id="bumpLegend"></div>
+    </div>
+  </div>
+
+  <h3>What the sensitivity says</h3>
+  <div class="tablewrap">
+    <table>
+      <caption>Ranks computed from the same scores under five profiles. The full profile weights are in the appendix.</caption>
+      <thead><tr><th style="width:22%">Profile</th><th style="width:16%">Winner</th><th style="width:20%">Runner-up</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr><td><b>Base</b> (requirements)</td><td>DBOS 86</td><td>Temporal 85</td><td>A statistical tie. The engine choice is not where the risk lives.</td></tr>
+        <tr><td><b>Stability-first</b></td><td>Temporal 89</td><td>DBOS 83</td><td>If you cannot own a watchdog, pay for the engine that survives replica loss by itself.</td></tr>
+        <tr><td><b>Small-team</b></td><td>DBOS 88</td><td>Restate 78</td><td>Ops footprint dominates. Restate rises despite the license penalty.</td></tr>
+        <tr><td><b>Speed-first</b></td><td>DBOS 88</td><td>Hatchet 81</td><td>Authoring speed does not rescue a stack with a stuck-approval defect.</td></tr>
+        <tr><td><b>License-hard</b></td><td>Temporal 87</td><td>DBOS 85</td><td>The MIT library hides a proprietary operations layer; fully OSS Temporal wins.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout decision">
+    <div class="ct">Read the tie correctly</div>
+    <p>DBOS wins three of five profiles; Temporal wins the two that weight stability or license purity most heavily. That is not noise. It is the actual decision: <b>own a 40-line recovery watchdog and a pinned version, or own a four-service cluster.</b> Both are defensible; the first is cheaper for this team, the second is safer under churn.</p>
+  </div>
+</section>
+
+<section id="s7">
+  <div class="sechead"><span class="secnum">07</span><h2>The three real options</h2></div>
+  <p class="dek">What each option is good at, what worries us, and when we would choose it.</p>
+  <p class="plain-note"><b>In one sentence:</b> DBOS is the cheapest fit, Temporal is the safest, and Hatchet is the right idea but not ready for client money.</p>
+
+  <article class="dive">
+    <div class="head">
+      <div><h3>DBOS Transact + Pydantic AI</h3><div class="sub">Embedded library · MIT · 3.7.0 · one Postgres · 49 contributors · 1,708 stars</div></div>
+      <div class="scorebig"><div class="s">86</div><div class="l">Rank 1 · Adopt</div></div>
+    </div>
+    <div class="body">
+      <p class="plain-note">In plain terms: the cheapest fit. It saves progress in our own database and adds no service — provided we pin the version and name who recovers a dead server.</p>
+      <div class="cols">
+        <div>
+          <h4>Why it wins</h4>
+          <p>It is the only finalist that adds durability without adding a service. A workflow is a Python function decorated <span class="mono">@DBOS.workflow</span>; a step is <span class="mono">@DBOS.step</span>; state lands in Postgres (or SQLite for development). Queues, concurrency limits, cron and durable messaging are in the same library. <a href="#src-S05">[S05]</a></p>
+          <p>The independent benchmark measured 230 lines for its reference agent, against 360 for Temporal and 345 for Hatchet, and 21 KB of database growth per run against 84 KB and 284 KB. <a href="#src-S07">[S07]</a></p>
+          <p>Pydantic AI ships a first-party <span class="mono">DBOSDurability</span> capability. The same agent code can run on Temporal, Prefect, Restate, Absurd, pgtask, AWS Lambda, Azure Durable Task or Airflow by changing the adapter, not the agent. <a href="#src-S16">[S16]</a> <a href="#src-S17">[S17]</a></p>
+        </div>
+        <div>
+          <h4>What the docs do not advertise</h4>
+          <ul>
+            <li><b>It only recovers the server that crashed.</b> If a server disappears for good, another one has to be told to pick up its work. The paid console does this automatically; the free library does not. <a href="#src-S03">[S03]</a> <a href="#src-S65">[S65]</a></li>
+            <li><b>A deploy can strand waiting runs.</b> By default the version is a code fingerprint, so a deploy looks like a different application and old runs do not resume. The independent test saw 0 of 5 resume. Pin the version or use the patch switch. <a href="#src-S04">[S04]</a> <a href="#src-S07">[S07]</a></li>
+            <li><b>It is a young 3.x line.</b> The main version had a breaking database change in September 2026, with a migration guide. Stable enough to pilot, not a decade-old platform. <a href="#src-S04">[S04]</a></li>
+            <li><b>Anything with a side effect must sit in a step.</b> The workflow body itself re-runs on replay; only finished steps are remembered. Our test logged the body starting twice. <a href="#src-S09">[S09]</a></li>
+          </ul>
+        </div>
+      </div>
+      <h4 class="tech">Criterion scores</h4>
+      <div class="meters tech" data-scores="4,5,5,5,4,3,4,3,4,5"></div>
+      <div class="callout gotcha" style="margin-bottom:0">
+        <div class="ct">Condition of adoption</div>
+        <p>Three settings are part of the decision, not implementation detail: a pinned <span class="mono">application_version</span>, stable executor IDs with a named recovery owner, and an idempotency key on every external write. Without all three, the DBOS recommendation is wrong.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="dive">
+    <div class="head">
+      <div><h3>Temporal + Pydantic AI</h3><div class="sub">Server engine · MIT · 1.32.2 / SDK 1.37 · 332 contributors · 24,765 stars</div></div>
+      <div class="scorebig"><div class="s">85</div><div class="l">Rank 2 · Scale-out</div></div>
+    </div>
+    <div class="body">
+      <p class="plain-note">In plain terms: the safest engine. It survives server loss and deploys on its own, but it adds a cluster and a steep learning curve.</p>
+      <div class="cols">
+        <div>
+          <h4>Why it is the safest engine</h4>
+          <p>Temporal keeps the full event history, resumes after a crash, and its worker versioning is designed for deploying code while workflows are in flight. In the independent test it finished 2,000 of 2,000 parked approvals, recovered every waiting run when a replica died, and finished all five runs across a bad deploy by pausing them safely. <a href="#src-S07">[S07]</a> <a href="#src-S14">[S14]</a></p>
+          <p>It is also the healthiest vendor in the category: $550M raised at a $12.55B valuation in September 2026, about $250M annualised revenue, 4,300 Cloud customers, 570 employees. <a href="#src-S43">[S43]</a></p>
+        </div>
+        <div>
+          <h4>What it costs you</h4>
+          <ul>
+            <li><b>Four services and a database.</b> The benchmark measured about 60 Postgres connections and 84 KB of history per run, against 22 and 21 KB for DBOS. A minimal single-container build still idles around 105 MB. <a href="#src-S07">[S07]</a></li>
+            <li><b>Hard payload limits.</b> 2 MB per payload, 50 MB per execution history by default. Model transcripts must live outside the workflow and be passed by reference. <a href="#src-S15">[S15]</a></li>
+            <li><b>Limits are per worker.</b> A global write limit needs one dedicated worker or a task-queue rate limit; Temporal has no per-user limit, so the benchmark wrote a 30-line per-user lane. <a href="#src-S07">[S07]</a></li>
+            <li><b>Recovery latency follows your timeouts.</b> 67.6 seconds with a 60-second timeout, 16.8 seconds with 10 seconds; heartbeats close the gap. <a href="#src-S07">[S07]</a></li>
+            <li><b>Cloud cost scales with actions and schedules.</b> $50 per million actions plus storage; one adopter left Cloud because per-tenant schedules dominated the bill. <a href="#src-S12">[S12]</a> <a href="#src-S55">[S55]</a></li>
+          </ul>
+        </div>
+      </div>
+      <h4 class="tech">Criterion scores</h4>
+      <div class="meters tech" data-scores="5,4,5,3,3,5,5,5,5,2"></div>
+      <div class="callout tell" style="margin-bottom:0">
+        <div class="ct">When it wins</div>
+        <p>Choose Temporal now if any of these is true: more than five deploys a week while approvals are open, autoscaling that routinely removes workers, a requirement for full event history in an OSS UI, or a team that already runs Kubernetes and a database operator. <a href="#src-S07">[S07]</a></p>
+      </div>
+    </div>
+  </article>
+
+  <article class="dive">
+    <div class="head">
+      <div><h3>Hatchet + Pydantic AI</h3><div class="sub">Server engine + dashboard · MIT · engine 0.120.24 · Python SDK 1.46 · 95 contributors</div></div>
+      <div class="scorebig"><div class="s">77</div><div class="l">Rank 3 · Watch</div></div>
+    </div>
+    <div class="body">
+      <p class="plain-note">In plain terms: the right dashboard at the right price, but it lost approval-gated runs at scale. Not for client money yet.</p>
+      <div class="cols">
+        <div>
+          <h4>Why it looks right on paper</h4>
+          <p>MIT, Postgres-only, a real dashboard, engine-enforced concurrency limits, durable task eviction that releases a worker slot while a run waits, and a v2 launch that added durable streams, sandboxes and serverless endpoints. <a href="#src-S09">[S09]</a> <a href="#src-S10">[S10]</a> <a href="#src-S11">[S11]</a></p>
+          <p>For a team that needs an operator UI without building one, it is the cheapest path in the category.</p>
+        </div>
+        <div>
+          <h4>Why it is not on the money path</h4>
+          <ul>
+            <li><b>Runs stalled after an accepted approval.</b> 41% of a 500-run test never advanced; 181 of 500 in the full soak. <a href="#src-S07">[S07]</a></li>
+            <li><b>The root-cause issue was closed without a visible fix.</b> #4969 describes a stale retry count after worker-loss reassignment and was closed on 15 October 2026 with two comments, neither a fix. <a href="#src-S08">[S08]</a></li>
+            <li><b>Task eviction re-runs the task body on resume.</b> Side effects in the body duplicate; only step results are protected. <a href="#src-S10">[S10]</a></li>
+            <li><b>The engine is still 0.x.</b> Python SDK 2.0 is alpha. The v2 launch changed the product surface while the engine line stayed 0.120. <a href="#src-S11">[S11]</a></li>
+            <li><b>One tenant-isolation CVE</b> fixed in 0.95.3; low severity, but relevant to a multi-tenant product. <a href="#src-S57">[S57]</a></li>
+          </ul>
+        </div>
+      </div>
+      <h4 class="tech">Criterion scores</h4>
+      <div class="meters tech" data-scores="2,4,5,4,4,5,5,4,5,4"></div>
+      <div class="callout gotcha" style="margin-bottom:0">
+        <div class="ct">Re-entry test</div>
+        <p>Run 500 parked approvals with an approval event, kill a worker mid-wait, and require 500/500 to advance. Repeat after a deploy with 25 waiting runs. If both pass on a tagged release, re-score Hatchet; the dashboard and MIT license would then make it a serious contender.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="dive">
+    <div class="head">
+      <div><h3>Restate + Pydantic AI</h3><div class="sub">Single binary · BSL 1.1 · 1.8.1 · 59 contributors · 4,756 stars</div></div>
+      <div class="scorebig"><div class="s">75</div><div class="l">Rank 4 · License-blocked</div></div>
+    </div>
+    <div class="body">
+      <p class="plain-note">In plain terms: the best design for one-advisor-per-client, blocked by a licence we cannot accept.</p>
+      <div class="cols">
+        <div>
+          <h4>The best architectural fit</h4>
+          <p>Virtual objects give every client key its own durable state and serialise concurrent handlers for that key. That is exactly “one advisor per client” without application-level locks. Durable promises, idempotency keys and a single binary make the operational story simpler than Temporal. <a href="#src-S20">[S20]</a> <a href="#src-S21">[S21]</a></p>
+          <p>The Python SDK is real, and Pydantic AI ships <span class="mono">RestateAgent</span>. <a href="#src-S16">[S16]</a></p>
+        </div>
+        <div>
+          <h4>Why it is not the default</h4>
+          <ul>
+            <li><b>BSL 1.1.</b> Source-available, not OSI open source. Internal production use is granted; embedding or offering it as a service needs legal review. That fails the stated non-negotiable. <a href="#src-S19">[S19]</a></li>
+            <li><b>State lives in Restate.</b> The audit ledger still has to be mirrored to Karax; the engine's state is not the proof.</li>
+            <li><b>Smaller ecosystem.</b> 59 contributors and a younger Python SDK than Temporal or DBOS; fewer production postmortems to learn from.</li>
+          </ul>
+        </div>
+      </div>
+      <h4 class="tech">Criterion scores</h4>
+      <div class="meters tech" data-scores="4,4,5,4,3,3,4,4,1,5"></div>
+      <div class="callout tell" style="margin-bottom:0">
+        <div class="ct">If the license changes</div>
+        <p>Re-run this evaluation with Restate first. Per-key virtual objects are a better fit for client isolation than queue naming, and the single binary is the lowest-ops durable runtime in the set.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="dive">
+    <div class="head">
+      <div><h3>Prefect + Pydantic AI</h3><div class="sub">Orchestrator · Apache-2.0 · 3.9.5 · 536 contributors · 24,259 stars</div></div>
+      <div class="scorebig"><div class="s">70</div><div class="l">Rank 5 · Pilot only</div></div>
+    </div>
+    <div class="body">
+      <p class="plain-note">In plain terms: a friendly middle ground, but its save points are task results, not a full run journal.</p>
+      <div class="cols">
+        <div>
+          <h4>The pragmatic middle</h4>
+          <p>Python-native, Apache-2.0, embedded workers inside FastAPI or Django, a UI, and <span class="mono">pause_flow_run</span> / <span class="mono">suspend_flow_run</span> with Pydantic input forms. If the team wants a dashboard and a gentler learning curve than Temporal, this is the shortest path. <a href="#src-S26">[S26]</a></p>
+        </div>
+        <div>
+          <h4>Why it is not higher</h4>
+          <ul>
+            <li><b>Result caching is not journal replay.</b> Prefect resumes by loading cached task results; the durability boundary is the task, not every model and tool call. <a href="#src-S26">[S26]</a></li>
+            <li><b>A reschedule after SIGTERM skipped triggered pauses</b> in issue #23398, allowing a run to complete without the required approval. Closed 30 October 2026; verify the exact version with a process kill. <a href="#src-S27">[S27]</a></li>
+            <li><b>Multiple RCE-class CVEs in 2026</b> (git flag injection, argument injection, auth bypass). Fixed in current releases, but a workflow platform is a larger attack surface than a library. <a href="#src-S28">[S28]</a></li>
+          </ul>
+        </div>
+      </div>
+      <h4 class="tech">Criterion scores</h4>
+      <div class="meters tech" data-scores="2,3,5,4,4,4,4,4,5,3"></div>
+    </div>
+  </article>
+</section>
+
+<section id="s8">
+  <div class="sechead"><span class="secnum">08</span><h2>What we actually tested</h2></div>
+  <p class="dek">One workflow, one hard kill, one approval wait, one duplicate. Real output, not a prediction.</p>
+  <p class="plain-note"><b>In one sentence:</b> we killed a real workflow in the middle of a step; it restarted, skipped finished work, waited for approval, and sent exactly once.</p>
+
+  <p class="plain-note"><b>Think of a save point in a video game.</b> The run died after two checkpoints; on restart it walked back to the last save, not the first level.</p>
+
+  <p>The reference workflow is the one the audit uses: load holdings, compute drift, draft with placeholders, verify, wait for a human, send. It is deliberately small enough to read and complete enough to exercise every failure mode that matters.</p>
+
+  <div class="split">
+    <div>
+      <h4>What was run</h4>
+      <ul class="listclean">
+        <li><span class="n">01</span><span><b>Hard kill mid-step.</b> <span class="mono">os._exit(17)</span> inside the drafting step, after its side effect and before its checkpoint.</span></li>
+        <li><span class="n">02</span><span><b>Relaunch.</b> DBOS recovered one workflow; completed steps returned from the journal without re-executing.</span></li>
+        <li><span class="n">03</span><span><b>Approval wait.</b> The recovered run parked on <span class="mono">DBOS.recv</span> until an external process sent the decision.</span></li>
+        <li><span class="n">04</span><span><b>Exactly-once send.</b> The external write wrote one outbox row; a repeat with the same key was suppressed.</span></li>
+        <li><span class="n">05</span><span><b>Wrong-figure injection.</b> The verifier was tested against a rendered artifact; it exposed a gap in the draft-only check.</span></li>
+      </ul>
+      <p class="small muted">Environment: Windows 11, Python 3.12, DBOS 3.7.0, SQLite system database. No Postgres, no Docker, no model API call. SQLite is a development database; production must use Postgres. <a href="#src-S05">[S05]</a></p>
+    </div>
+    <div class="card">
+      <div class="k">Observed results</div>
+      <table style="font-size:.82rem">
+        <tbody>
+          <tr><td>Crash exit code</td><td class="mono">17</td></tr>
+          <tr><td>Workflows recovered on relaunch</td><td class="mono">1</td></tr>
+          <tr><td><span class="mono">load_holdings</span> re-executions</td><td class="mono">0</td></tr>
+          <tr><td><span class="mono">compute_drift</span> re-executions</td><td class="mono">0</td></tr>
+          <tr><td>In-flight step re-executions</td><td class="mono">1</td></tr>
+          <tr><td>Approval wait survived</td><td class="tick">yes</td></tr>
+          <tr><td>Outbox rows after duplicate send</td><td class="mono">1</td></tr>
+          <tr><td>Code size</td><td class="mono">133 lines</td></tr>
+          <tr><td>System database</td><td class="mono">236 KB</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tech">
+  <h4>The workflow, trimmed</h4>
+<pre><button class="copy" type="button">Copy</button><code>@DBOS.step()
+def load_holdings(client_id: str) -&gt; dict:
+    return {k: str(v) for k, v in HOLDINGS.items()}
+
+@DBOS.step()
+def compute_drift(holdings: dict) -&gt; dict:
+    total = sum(Decimal(v) for v in holdings.values())
+    return {k: {"actual": str((Decimal(v) / total).quantize(Decimal("0.0001"))),
+                "target": str(TARGET[k])} for k, v in holdings.items()}
+
+@DBOS.step(retries_allowed=True, max_attempts=2)
+def draft_brief(drift: dict) -&gt; dict:
+    return {"body": "Drifted to {{fig:equity_actual}} against {{fig:equity_target}}.",
+            "figures": {"equity_actual": drift["EQUITY_IN"]["actual"],
+                        "equity_target": drift["EQUITY_IN"]["target"]}}
+
+@DBOS.workflow()
+def weekly_review(client_id: str) -&gt; dict:
+    holdings = load_holdings(client_id)
+    drift = compute_drift(holdings)
+    draft = draft_brief(drift)
+    verify(draft)
+    decision = DBOS.recv("approval", timeout_seconds=180)
+    if decision != "approved":
+        return {"status": "rejected"}
+    return {"status": "delivered", "send": send_email(DBOS.workflow_id, render(draft))}</code></pre>
+  </div>
+
+  <div class="callout gotcha">
+    <div class="ct">The bug the PoC found</div>
+    <p>The verifier confirmed that every placeholder key existed in the figures map. It did not confirm that the renderer substituted every key. The delivered body still contained <span class="mono">{{fig:equity_target}}</span> and <span class="mono">{{fig:equity_drift}}</span>, and the run passed. <b>Verify the rendered string, not the draft object.</b> Check for leftover <span class="mono">{{</span>, literal numbers outside the allowlist, and a recomputed total. This is a product defect class, not a DBOS defect.</p>
+  </div>
+
+  <p class="plain-note simple-only"><b>What we did not run:</b> Temporal, Hatchet, Restate and Prefect need their own servers; no live AI model was called. The detailed list is in Full detail.</p>
+  <div class="tech">
+  <h4>What was not run</h4>
+  <div class="tablewrap">
+    <table>
+      <caption>Stated plainly so no one mistakes a feature matrix for a recovery test.</caption>
+      <thead><tr><th style="width:26%">Test</th><th style="width:16%">Status</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td>Lose one of two replicas</td><td><span class="badge c-l">Not run</span></td><td>The independent test found DBOS strands runs without Conductor or a watchdog. Must be rehearsed before production.</td></tr>
+        <tr><td>Deploy with runs waiting</td><td><span class="badge c-l">Not run</span></td><td>Default code-hash versioning refuses to resume old runs. The pilot must prove the pinned-version path.</td></tr>
+        <tr><td>Temporal / Hatchet / Restate recovery</td><td><span class="badge c-l">Not run</span></td><td>Each needs a server or binary; findings for them are documentary, not executed.</td></tr>
+        <tr><td>Live model provider swap</td><td><span class="badge c-l">Not run</span></td><td>The Pydantic AI adapter API was imported and verified, but no model API was called. No key was spent.</td></tr>
+        <tr><td>Pydantic AI agent crash recovery</td><td><span class="badge c-l">Not run</span></td><td>The adapter was installed; the agent-level chaos test was cut for time. Do it in the pilot.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  </div>
+</section>
+
+<section id="s9">
+  <div class="sechead"><span class="secnum">09</span><h2>The recommended design</h2></div>
+  <p class="dek">Buy the save points. Own the proof. Keep the exit open.</p>
+  <p class="plain-note"><b>In one sentence:</b> a small save-point library under the existing service, a separate audit book we own, and a translator that lets us change engines without rewriting the workflow.</p>
+  <p><b>How to read the diagram:</b> we write a workflow and freeze it into a version. Karax records the run. DBOS saves each step. Pydantic AI runs the AI steps. The model edge calls providers we have pinned. On every step an event flows back to Karax's audit book. The verifier blocks the deliverable if a number does not match. A human signs off. The final send carries a receipt number, so a retry cannot duplicate it.</p>
+
+  <div class="chartbox" style="padding:10px">
+    <svg viewBox="0 0 1080 620" role="img" aria-label="Recommended architecture: authoring compiles to an immutable version in Karax; Karax runs the DBOS execution service with Pydantic AI agent steps; a model gateway and telemetry edge sit at the boundary.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+        <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="1" opacity=".14"/></pattern>
+      </defs>
+      <g font-family="Segoe UI, system-ui, sans-serif" font-size="13" fill="currentColor">
+        <!-- authoring -->
+        <rect x="18" y="18" width="250" height="180" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="34" y="42" font-size="11" letter-spacing="2" opacity=".65">AUTHORING</text>
+        <rect x="34" y="56" width="218" height="34" fill="var(--accent-soft)" stroke="currentColor" stroke-opacity=".3"/>
+        <text x="44" y="78">Builder · chat capture · YAML</text>
+        <rect x="34" y="98" width="218" height="34" fill="none" stroke="currentColor" stroke-opacity=".3"/>
+        <text x="44" y="120">validate → compile → canonical JSON</text>
+        <rect x="34" y="140" width="218" height="40" fill="var(--accent2-soft)" stroke="currentColor" stroke-opacity=".3"/>
+        <text x="44" y="157" font-weight="600">AutomationVersion</text>
+        <text x="44" y="172" font-size="11" opacity=".7">spec_hash · schema_hash · semver</text>
+        <line x1="143" y1="132" x2="143" y2="140" stroke="currentColor" marker-end="url(#ar)"/>
+
+        <!-- karax -->
+        <rect x="300" y="18" width="330" height="300" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <text x="318" y="42" font-size="11" letter-spacing="2" fill="var(--accent)">KARAX · SYSTEM OF RECORD</text>
+        <rect x="318" y="56" width="140" height="52" fill="var(--panel)" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="328" y="76" font-weight="600">Version registry</text>
+        <text x="328" y="94" font-size="11" opacity=".7">immutable · certified</text>
+        <rect x="472" y="56" width="140" height="52" fill="var(--panel)" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="482" y="76" font-weight="600">Run ledger</text>
+        <text x="482" y="94" font-size="11" opacity=".7">StepRun · ToolInvocation</text>
+        <rect x="318" y="120" width="140" height="52" fill="var(--panel)" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="328" y="140" font-weight="600">Verifier</text>
+        <text x="328" y="158" font-size="11" opacity=".7">blocking · rendered</text>
+        <rect x="472" y="120" width="140" height="52" fill="var(--panel)" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="482" y="140" font-weight="600">Approval</text>
+        <text x="482" y="158" font-size="11" opacity=".7">who · what · why · when</text>
+        <rect x="318" y="184" width="140" height="52" fill="var(--panel)" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="328" y="204" font-weight="600">Model cert</text>
+        <text x="328" y="222" font-size="11" opacity=".7">pass rate per step kind</text>
+        <rect x="472" y="184" width="140" height="52" fill="var(--panel)" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="482" y="204" font-weight="600">Outbox</text>
+        <text x="482" y="222" font-size="11" opacity=".7">reliable events</text>
+        <rect x="318" y="248" width="294" height="50" fill="var(--bg2)" stroke="currentColor" stroke-opacity=".3"/>
+        <text x="328" y="268" font-weight="600">Replay from Karax alone</text>
+        <text x="328" y="286" font-size="11" opacity=".7">audit · dry-run · shadow · resume</text>
+        <text x="318" y="312" font-size="11" opacity=".7">MySQL stays the system of record. The engine never owns proof.</text>
+
+        <!-- runtime -->
+        <rect x="666" y="18" width="396" height="300" fill="none" stroke="var(--accent2)" stroke-width="2"/>
+        <text x="684" y="42" font-size="11" letter-spacing="2" fill="var(--accent2)">EXECUTION · DBOS + PYDANTIC AI</text>
+        <rect x="684" y="56" width="360" height="46" fill="var(--panel)" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="694" y="76" font-weight="600">Workflow · deterministic body</text>
+        <text x="694" y="93" font-size="11" opacity=".7">tool · transform · agent · human · if · for_each</text>
+        <rect x="684" y="112" width="172" height="58" fill="var(--panel)" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="694" y="132" font-weight="600">Typed agent</text>
+        <text x="694" y="149" font-size="11" opacity=".7">Pydantic AI · schema out</text>
+        <text x="694" y="163" font-size="11" opacity=".7">DBOSDurability adapter</text>
+        <rect x="872" y="112" width="172" height="58" fill="var(--panel)" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="882" y="132" font-weight="600">Queues</text>
+        <text x="882" y="149" font-size="11" opacity=".7">per-client · limits</text>
+        <text x="882" y="163" font-size="11" opacity=".7">cron · recv</text>
+        <rect x="684" y="180" width="360" height="44" fill="var(--panel)" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="694" y="200" font-weight="600">Journal · Postgres</text>
+        <text x="694" y="216" font-size="11" opacity=".7">one checkpoint per step · replay on restart</text>
+        <rect x="684" y="234" width="360" height="44" fill="var(--accent-soft)" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="694" y="254" font-weight="600">Recovery owner</text>
+        <text x="694" y="270" font-size="11" opacity=".7">stable executor IDs · pin app version · watchdog</text>
+        <text x="684" y="300" font-size="11" opacity=".7">The journal is not the ledger. Events flow left on every step.</text>
+
+        <!-- edges -->
+        <rect x="18" y="360" width="300" height="120" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="34" y="384" font-size="11" letter-spacing="2" opacity=".65">MODEL EDGE</text>
+        <text x="34" y="408" font-weight="600">LiteLLM or direct providers</text>
+        <text x="34" y="428" font-size="12" opacity=".75">pinned model IDs · keys · spend caps</text>
+        <text x="34" y="448" font-size="12" opacity=".75">no runtime router · no surprise fallback</text>
+        <text x="34" y="468" font-size="11" opacity=".65">OpenAI · Anthropic · Google · local</text>
+
+        <rect x="348" y="360" width="330" height="120" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="364" y="384" font-size="11" letter-spacing="2" opacity=".65">TELEMETRY EDGE</text>
+        <text x="364" y="408" font-weight="600">Internal event model v1</text>
+        <text x="364" y="428" font-size="12" opacity=".75">run · step · tool · verify · approval</text>
+        <text x="364" y="448" font-size="12" opacity=".75">export OTel GenAI 0.1 · pin the version</text>
+        <text x="364" y="468" font-size="11" opacity=".65">never make a 0.x schema the database</text>
+
+        <rect x="708" y="360" width="354" height="120" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="724" y="384" font-size="11" letter-spacing="2" opacity=".65">SIDE EFFECTS</text>
+        <text x="724" y="408" font-weight="600">CRM · email · market data · documents</text>
+        <text x="724" y="428" font-size="12" opacity=".75">idempotency key run:step:item</text>
+        <text x="724" y="448" font-size="12" opacity=".75">unknown → reconcile → never blind retry</text>
+        <text x="724" y="468" font-size="11" opacity=".65">MCP tools pinned by slug and version</text>
+
+        <!-- arrows -->
+        <line x1="252" y1="160" x2="300" y2="160" stroke="var(--accent)" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="256" y="150" font-size="10" fill="var(--accent)">publish</text>
+        <line x1="630" y1="90" x2="666" y2="90" stroke="currentColor" stroke-opacity=".6" marker-end="url(#ar)"/>
+        <text x="632" y="80" font-size="10" opacity=".7">run pin</text>
+        <line x1="666" y1="210" x2="630" y2="210" stroke="currentColor" stroke-opacity=".6" marker-end="url(#ar)"/>
+        <text x="590" y="202" font-size="10" opacity=".7">events</text>
+        <line x1="846" y1="300" x2="846" y2="360" stroke="currentColor" stroke-opacity=".5" marker-end="url(#ar)"/>
+        <line x1="660" y1="200" x2="708" y2="200" stroke="currentColor" stroke-opacity=".5"/>
+        <line x1="300" y1="420" x2="348" y2="420" stroke="currentColor" stroke-opacity=".5" marker-end="url(#ar)"/>
+
+        <!-- legend -->
+        <text x="18" y="530" font-size="11" letter-spacing="2" opacity=".65">TRUST GATE</text>
+        <text x="18" y="554" font-size="13">1 pinned · 2 journaled · 3 exact · 4 approved · 5 replayable without the runtime</text>
+        <text x="18" y="580" font-size="12" opacity=".7">If any one is false, the run is not safe for client-facing money.</text>
+        <text x="18" y="608" font-size="11" opacity=".55">Diagram source is included in the appendix as Mermaid for review; rendered here as SVG for offline reliability.</text>
+      </g>
+    </svg>
+  </div>
+
+  <h3>Why this makes Karax different</h3>
+  <p class="dek" style="font-size:1rem;margin-bottom:12px">Most workflow tools can run a job. Six things here are hard to copy in a quarter.</p>
+  <div class="diff">
+    <div class="card"><div class="k">01 · Proof</div><h4>A receipt for every run</h4><p class="small">The engine keeps the run alive; Karax keeps the proof. Version, step ledger, tool calls, checks and approvals are ours, and replay works with the engine offline.</p><p class="small muted" style="margin:8px 0 0">Research: complete, tamper-evident provenance is still an open gap. <a href="#src-S71">[S71]</a></p></div>
+    <div class="card"><div class="k">02 · Exactness</div><h4>Numbers the AI cannot invent</h4><p class="small">The model writes around figures. Typed tools supply the values, the renderer substitutes them, and the verifier blocks the document on any mismatch.</p><p class="small muted" style="margin:8px 0 0">Research: formal checks and static gates catch defects that runtime guardrails miss. <a href="#src-S70">[S70]</a> <a href="#src-S72">[S72]</a></p></div>
+    <div class="card"><div class="k">03 · Portability</div><h4>No engine lock-in</h4><p class="small">Pydantic AI's adapter runs the same agent on nine engines. DBOS today, Temporal tomorrow, without rewriting the workflow.</p><p class="small muted" style="margin:8px 0 0">Evidence: nine first-party adapters, verified in the docs. <a href="#src-S16">[S16]</a></p></div>
+    <div class="card"><div class="k">04 · Certification</div><h4>A pass certificate, not a builder</h4><p class="small">Rehearse, certify five out of five, shadow, then publish. Competitors sell a canvas; we sell the evidence that the workflow is safe to run.</p><p class="small muted" style="margin:8px 0 0">Research: verified workflows outperform unverified ones by about 12% in a 2026 study. <a href="#src-S72">[S72]</a></p></div>
+    <div class="card"><div class="k">05 · Isolation</div><h4>One client cannot starve another</h4><p class="small">A queue, a concurrency cap and a ledger per client. Isolation is a product primitive, not a naming convention.</p><p class="small muted" style="margin:8px 0 0">Pattern: per-key virtual objects are the strongest form of this; we can adopt it if the licence ever allows. <a href="#src-S21">[S21]</a></p></div>
+    <div class="card"><div class="k">06 · Capture</div><h4>Save this chat as an automation</h4><p class="small">Do the job once in chat. Real tool calls become steps, judgement calls become AI steps, and the same package goes through the same gate.</p><p class="small muted" style="margin:8px 0 0">Research: evidence should decide what becomes code and what stays language. <a href="#src-S69">[S69]</a></p></div>
+  </div>
+
+  <h3 class="tech">Component choices</h3>
+  <div class="tech">
+  <div class="tablewrap">
+    <table>
+      <caption>The stack, with the reason each layer is bought rather than built.</caption>
+      <thead><tr><th style="width:18%">Layer</th><th style="width:24%">Choice</th><th>Rationale</th></tr></thead>
+      <tbody>
+        <tr><td><b>Control plane</b></td><td>Karax (build)</td><td>Immutable version, ledger, verifier, approvals, model certification, outbox. This is the moat and the audit answer. No OSS project provides it.</td></tr>
+        <tr><td><b>Journal</b></td><td>DBOS 3.7 (buy)</td><td>One Postgres, Python-native, per-step checkpoint, queues and durable waits. The smallest engine that fits. <a href="#src-S05">[S05]</a></td></tr>
+        <tr><td><b>Agent layer</b></td><td>Pydantic AI 2.77 (buy)</td><td>Typed inputs and outputs, strict tools, and nine durability adapters. Keeps the engine replaceable. <a href="#src-S16">[S16]</a></td></tr>
+        <tr><td><b>Model edge</b></td><td>LiteLLM or direct providers (buy)</td><td>Keys, spend caps and provider breadth. Pin models at publish; use the gateway for operations, not routing. <a href="#src-S66">[S66]</a></td></tr>
+        <tr><td><b>Number path</b></td><td>Decimal + minor units + placeholders (build)</td><td>The model writes around figures, never the figures. The verifier blocks on the rendered artifact. <a href="#src-S01">[S01]</a></td></tr>
+        <tr><td><b>Telemetry</b></td><td>Internal event v1 → OTel GenAI 0.1 (build + export)</td><td>Own the schema; export at the edge. GenAI conventions are 0.x with breaking changes. <a href="#src-S48">[S48]</a></td></tr>
+        <tr><td><b>Tools</b></td><td>MCP via Composio, pinned (buy)</td><td>Pin slug and version at save; no runtime tool search. MCP 2026-07-28 is stateless with a Tasks extension. <a href="#src-S49">[S49]</a></td></tr>
+        <tr><td><b>Scale-out</b></td><td>Temporal 1.32 (certified alternative)</td><td>Same agent code through the adapter; worker versioning and full history when churn or concurrency outgrow DBOS. <a href="#src-S14">[S14]</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  </div>
+
+  <ul class="listclean simple-only" style="margin:10px 0 14px">
+    <li><span class="n">01</span><span><b>The workflow is frozen.</b> The AI cannot add, skip or reorder steps.</span></li>
+    <li><span class="n">02</span><span><b>Everything is pinned.</b> Model, tool, prompt and version are fixed at publish.</span></li>
+    <li><span class="n">03</span><span><b>Every write has a receipt.</b> A retry cannot send twice.</span></li>
+    <li><span class="n">04</span><span><b>Every approval is a row.</b> Who, what, when and why; it can wait days.</span></li>
+  </ul>
+  <h3 class="tech">Eight runtime rules</h3>
+  <div class="tech">
+  <ol>
+    <li><b>Frozen graph.</b> The model never adds, skips or reorders steps. Only data-driven <span class="mono">if</span> and <span class="mono">switch</span> branch.</li>
+    <li><b>Everything pinned.</b> Model, tool slug and version, prompt, schema bundle, spec hash, run clock. No auto-router, no tool search.</li>
+    <li><b>No side effects in the workflow body.</b> It re-executes on replay. Only steps are journaled.</li>
+    <li><b>Strict outputs.</b> Retry with the validation error at most twice, then fail loudly. No raw-dump fallback.</li>
+    <li><b>One writer.</b> Parallel steps gather; one step produces the deliverable.</li>
+    <li><b>Idempotent writes.</b> Key every external call <span class="mono">run:step:item</span>; record <span class="mono">unknown</span> on timeout and reconcile.</li>
+    <li><b>Durable approvals.</b> A human decision is a row with approver, artifact hash, reason and timestamp. No five-minute timeout.</li>
+    <li><b>Fair per client.</b> A queue and concurrency cap per org, plus a connector rate limit.</li>
+  </ol>
+  </div>
+
+  <div class="callout decision">
+    <div class="ct">The one sentence that decides the architecture</div>
+    <p>If the only way to know what happened is to ask the runtime, the run is not auditable; if the only way to know a number is correct is to ask the model, the output is not exact. Both must be false before this stack touches client advice.</p>
+  </div>
+</section>
+<section id="s10">
+  <div class="sechead"><span class="secnum">10</span><h2>What is coming, and why we can lead</h2></div>
+  <p class="dek">Seven conclusions a feature list would miss, and the 2026 research that points the same way.</p>
+  <p class="plain-note"><b>In one sentence:</b> the research is moving toward proof, provenance and formal checks — exactly where Karax can be first, not just fast.</p>
+
+  <ul class="listclean simple-only" style="margin:10px 0 16px">
+    <li><span class="n">01</span><span><b>The engine is not the decision.</b> The recovery contract is: pin the version, name the owner, key the write.</span></li>
+    <li><span class="n">02</span><span><b>Model choice is a pinning problem.</b> A gateway that routes at run time destroys reproducibility.</span></li>
+    <li><span class="n">03</span><span><b>Build against the adapter, not the engine.</b> It makes the choice reversible at low cost.</span></li>
+    <li><span class="n">04</span><span><b>Visual builders optimize the wrong bottleneck.</b> A trusted workflow takes weeks, not minutes.</span></li>
+  </ul>
+  <div class="grid2 tech">
+    <div class="card">
+      <div class="k">01 · The tie is the finding</div>
+      <h4>The engine is not the decision. The recovery contract is.</h4>
+      <p class="small">DBOS and Temporal finish within 0.4 points under requirements weights. Both recover a crashed run and finish a 2,000-run approval soak without duplicates. What separates them is who owns replica loss and deploy recovery. A 40-line watchdog plus a pinned version is a contract decision; a four-service cluster is an ops decision. Neither is a feature you can buy your way out of.</p>
+    </div>
+    <div class="card">
+      <div class="k">02 · Model agnosticism</div>
+      <h4>It is a pinning problem, not a gateway problem.</h4>
+      <p class="small">A gateway that routes at run time reproduces the exact failure the audit found: the same step gets a different model on the next run. Use LiteLLM for keys, spend and provider breadth; pin the model ID in the immutable version. Fallbacks are a version-level decision, never a per-step surprise.</p>
+    </div>
+    <div class="card">
+      <div class="k">03 · The cheapest hedge</div>
+      <h4>Build against the adapter, not the engine.</h4>
+      <p class="small">Pydantic AI 2.77 runs the same agent on nine engines, including DBOS, Temporal, Restate, Prefect, Absurd, pgtask, AWS Lambda, Azure Durable Task and Airflow. <a href="#src-S16">[S16]</a> That is a real option on the engine, priced at one capability argument. No other decision in this stack buys as much reversibility for as little work.</p>
+    </div>
+    <div class="card">
+      <div class="k">04 · Authoring</div>
+      <h4>Visual builders optimize the wrong bottleneck.</h4>
+      <p class="small">A first workflow already takes minutes. A <i>trusted</i> workflow takes weeks: versioning, certification, evals, approvals, numeric proof. n8n and Dify make the first minute faster and the trusted state unreachable, because their execution model has no immutable spec, no typed money path and no independent ledger.</p>
+    </div>
+    <div class="card">
+      <div class="k">05 · The right pattern, early</div>
+      <h4>Eviction is how multi-day approvals should work.</h4>
+      <p class="small">Hatchet releases the worker slot while a durable task waits, then replays the event log on resume. <a href="#src-S10">[S10]</a> That is the correct economics for approvals measured in days. The implementation is not ready — 41% of a 500-run test stalled after an accepted approval — but the design is a preview of where the category goes. <a href="#src-S07">[S07]</a></p>
+    </div>
+    <div class="card">
+      <div class="k">06 · Ownership</div>
+      <h4>Your ledger is the only artifact that survives an engine change.</h4>
+      <p class="small">Engine journals are implementation detail: Temporal history, DBOS system tables, Hatchet event logs. They change across versions and disappear across vendors. The Karax StepRun, ToolInvocation, Verification and Approval rows are the only records that can be replayed, audited and migrated without the runtime.</p>
+    </div>
+  </div>
+
+  <div class="callout tell">
+    <div class="ct">07 · The cost disruptor nobody budgets for</div>
+    <p>Approval waits dominate agent runtime, and every self-hosted engine pays for idle capacity in some way — a held worker, a parked workflow, a database row. AWS Lambda durable functions suspend for up to a year and charge only for active compute; Cloudflare Workflows does the same on Workers. <a href="#src-S36">[S36]</a> <a href="#src-S35">[S35]</a> For a workload that is 95% waiting, that is a structural cost advantage. It is also a structural lock-in: no self-host, no portability, and a cloud-specific execution model. For a regulated multi-tenant product, the exit cost is the deciding factor, not the compute bill.</p>
+  </div>
+
+  <div class="tech"><h3 class="tech">Overlooked options worth watching</h3>
+  <div class="tablewrap">
+    <table>
+      <caption>Not finalists today. Each has a specific reason to re-enter the evaluation.</caption>
+      <thead><tr><th style="width:18%">Option</th><th style="width:14%">Signal</th><th>Why it is overlooked, and what would change the verdict</th></tr></thead>
+      <tbody>
+        <tr><td><b>Absurd</b></td><td>2,582 stars · Apache-2.0</td><td>Moves orchestration into Postgres stored procedures, so the database is the engine. Radically few moving parts. “An experiment in durability,” no global concurrency limits, young. Re-enter if it reaches 1.0 and adds limits. <a href="#src-S51">[S51]</a></td></tr>
+        <tr><td><b>pgtask</b></td><td>125 stars · new</td><td>A Postgres-native task engine with a Pydantic AI adapter, from a FastAPI maintainer. Too young to bet client money on; watch the release cadence. <a href="#src-S52">[S52]</a></td></tr>
+        <tr><td><b>Temporal Nexus</b></td><td>Standalone operations, Oct 2026</td><td>Lets services and agents reuse Nexus operations across namespaces without rewriting retry and progress code. Relevant only if Karax splits into multiple services. <a href="#src-S63">[S63]</a></td></tr>
+        <tr><td><b>Airflow 3.1 HITL</b></td><td>Apache-2.0</td><td>A real approval operator that pauses in a deferred state and renders a form. Excellent for data-quality gates; the DAG model is still wrong for an agent loop. <a href="#src-S33">[S33]</a></td></tr>
+        <tr><td><b>Pydantic AI StepPersistence</b></td><td>MIT</td><td>Snapshots every settled step so a run can resume or fork without an engine. This is persistence, not crash recovery; useful for long research sessions, not for money. <a href="#src-S16">[S16]</a></td></tr>
+        <tr><td><b>Open Workflow Specification 1.1</b></td><td>Portable DSL</td><td>A vendor-neutral workflow description. Low adoption and no execution semantics for money. Watch as an export format, not a runtime. <a href="#src-S67">[S67]</a></td></tr>
+      </tbody>
+    </table>
+  </div></div>
+
+  <h3>What the 2026 research says</h3>
+  <p>Eight recent papers, read in abstract and framing. None of them is a vendor benchmark. Together they point at the same conclusion: the next advantage is not a faster builder, it is proof.</p>
+  <div class="tablewrap">
+    <table class="research">
+      <caption>Recent research relevant to this decision. Full citations are in section 14.</caption>
+      <thead><tr><th style="width:30%">Paper</th><th style="width:34%">What it says</th><th>What it means for us</th></tr></thead>
+      <tbody>
+        <tr><td><b>Quantifying upgrade risk in durable workflows</b><br><span class="small muted">Maraschi &amp; Collina, arXiv 2607.13617, Jul 2026</span></td><td>A deploy can invalidate the replay of runs already in flight. Today’s fixes drain old versions, which is unworkable when a workflow sleeps for weeks. The authors propose a risk score from the code change and the telemetry the engine already keeps.</td><td class="use">Treat “deploy while approvals wait” as a measurable risk, not a yes/no. Karax can show a per-run upgrade risk and choose migrate, review or pin.</td></tr>
+        <tr><td><b>SKILL.nb: gated execution for durable agent workflows</b><br><span class="small muted">El Hattami, Chapados &amp; Pal, arXiv 2606.08049, Jun 2026</span></td><td>Reusable workflows fail when the environment drifts. Evidence should decide which steps become code and which stay language-guided; versioned notebooks add gates and local fallbacks. It retained 91.7% of initially successful tasks across re-executions.</td><td class="use">Our transform-versus-agent split and publish gate are the right shape. Add a drift gate and a fallback path per step.</td></tr>
+        <tr><td><b>Agentproof: static verification of agent workflow graphs</b><br><span class="small muted">Xavier et al., arXiv 2603.20356, Mar 2026</span></td><td>Workflow graphs can be checked before deployment for dead ends, unreachable exits and human-gate violations. In a curated benchmark, 55% violated a human-gate policy when it was enforced.</td><td class="use">“Every money path passes through an approval” can be proved at publish time, not hoped for at run time.</td></tr>
+        <tr><td><b>From agent traces to trust: provenance survey</b><br><span class="small muted">Wang et al., arXiv 2606.04990, TMLR 2026</span></td><td>The field lacks fine-grained provenance tied to trust functions, a benchmark for the full chain, and tamper-evident traces. A correct final answer does not show which evidence supported it.</td><td class="use">Karax’s step ledger can be the tamper-evident provenance layer the research says is missing. This is a category-defining position, not a feature.</td></tr>
+        <tr><td><b>Lean4Agent: formal verification of workflows</b><br><span class="small muted">Wang et al., arXiv 2606.06523, NeurIPS 2026</span></td><td>Formal models of agent workflows can verify semantic consistency and localise execution failures. Workflows that passed verification outperformed failing ones by 11.94% on average.</td><td class="use">Certification correlates with capability, not just compliance. Start with static checks; use formal specs for the highest-risk money workflows.</td></tr>
+        <tr><td><b>Checkpoint compatibility under application revisions</b><br><span class="small muted">Das, Zenodo, Nov 2026</span></td><td>A controlled LangGraph study found that saved state does not express every application-revision policy. The frozen gate agreed with the oracle in 6 of 10 decisions and falsely rejected 4 of 10 valid resumes. The author warns against reading it as a framework-wide safety estimate.</td><td class="use">Checkpoint compatibility is unsolved even in popular frameworks. Our immutable version plus a replay test is the right control, and a differentiator.</td></tr>
+        <tr><td><b>Evaluation and benchmarking of LLM agents</b><br><span class="small muted">Mohammadi et al., KDD 2025</span></td><td>Agent evaluation is fragmented. Enterprise needs — reliability guarantees, long-horizon interaction, compliance — are under-served by current benchmarks.</td><td class="use">The market lacks an enterprise reliability score. Karax’s certification and regression suite can become that score.</td></tr>
+        <tr><td><b>Human-in-the-loop as a first-class event</b><br><span class="small muted">Kim, TechRxiv, Jan 2026</span></td><td>LLMs are better understood as proposers, not decision-makers. Human intervention should be a cognitive event with pause, resume and trace, not a static interrupt.</td><td class="use">Approval as a durable step with artifact hash, reason and timestamp is the right model. A chat confirmation is not.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout decision">
+    <div class="ct">The unique position</div>
+    <p>The research is converging on three things Karax already has in its design: a frozen version, a proof trail, and a blocking check. The opportunity is not to be the fastest builder. It is to be the only workflow platform that can prove a client-money run happened exactly as approved — and to publish the provenance schema and certification benchmark that others start citing.</p>
+  </div>
+
+  <h3>What changes in twelve months</h3>
+  <ul>
+    <li><b>Postgres-native durability becomes the default.</b> DBOS, Absurd, pgtask, Hatchet and Temporal's persistence all converge on “the database is the log.” Engine choice becomes less about capability and more about recovery semantics and operations.</li>
+    <li><b>Agent frameworks absorb durability.</b> Pydantic AI already ships nine adapters; expect the same from other frameworks. Choosing an engine for its SDK will age badly; choosing it for its recovery model will not.</li>
+    <li><b>MCP's stateless core and Tasks extension move long-running work into the protocol.</b> The 2026-07-28 revision makes remote servers scale behind ordinary HTTP and adds a Tasks extension. <a href="#src-S49">[S49]</a> Pin the protocol version; expect breaking changes.</li>
+    <li><b>OTel GenAI reaches 1.0, probably.</b> v0.1.0 arrived on 21 November 2026 with breaking changes. <a href="#src-S48">[S48]</a> Keep the internal event model authoritative and the export adapter thin.</li>
+    <li><b>Consolidation and licensing pressure continue.</b> Temporal at $12.55B, n8n at $5.2B with SAP, Langfuse inside ClickHouse. Expect more BSL, SSPL and fair-code changes. Legal review is a standing gate, not a one-time task.</li>
+  </ul>
+
+  <h3>Steelman the alternative: the case for Temporal now</h3>
+  <div class="card">
+    <p><b>The strongest argument against this recommendation is that it optimizes for launch speed and under-insures the exact failure that destroys trust.</b> A stranded approval is not a performance bug; it is a client-facing promise that silently did not happen. Temporal is the only finalist that survived replica loss and a deploy in the independent test without custom recovery code. It finished 2,000 of 2,000 parked approvals and paused five in-flight runs safely through a bad deploy. <a href="#src-S07">[S07]</a></p>
+    <p>Two extra containers and 60 Postgres connections are trivial for a firm that already runs MySQL, a Django backend and a FastAPI service. The team will need a platform owner eventually; hiring one at the start avoids a migration at the worst possible time. Temporal is MIT, fully self-hostable, $12.55B well capitalised, and its worker versioning is the best in the category. <a href="#src-S43">[S43]</a> <a href="#src-S14">[S14]</a></p>
+    <p><b>Why the recommendation still holds:</b> the pilot is two weeks, the adapter keeps Temporal one configuration change away, and the DBOS failure modes are testable and cheap to fix. If the pilot cannot pass replica loss and deploy-in-flight with the watchdog, switch immediately. The report does not ask for faith; it asks for a gate.</p>
+  </div>
+</section>
+
+<section id="s11">
+  <div class="sechead"><span class="secnum">11</span><h2>What could go wrong</h2></div>
+  <p class="dek">Twelve risks, each with a warning sign and a fix. A risk without a warning sign is a wish.</p>
+  <p class="plain-note"><b>In one sentence:</b> two risks are launch gates — losing a server and deploying while approvals are waiting — and both have a tested fix.</p>
+
+  <div class="tablewrap">
+    <table>
+      <caption>Likelihood and impact are for the recommended stack, not for the category. “Trigger” is the observable that should force action.</caption>
+      <thead><tr><th style="width:5%">ID</th><th style="width:24%">Risk</th><th style="width:8%">L</th><th style="width:8%">I</th><th style="width:34%">Mitigation</th><th style="width:21%">Trigger</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">R1</td><td>Replica loss strands waiting runs</td><td><span class="badge c-h">High</span></td><td><span class="badge c-h">High</span></td><td>Stable executor IDs; survivor calls <span class="mono">recover_workflows</span>; heartbeat table with a 10-second dead threshold; monthly kill drill.</td><td>A run waits more than 60 seconds after its executor disappears.</td></tr>
+        <tr><td class="mono">R2</td><td>Deploy strands in-flight approvals</td><td><span class="badge c-h">High</span></td><td><span class="badge c-h">High</span></td><td>Pin <span class="mono">application_version</span>; use <span class="mono">DBOS.patch</span> for step changes; deploy gate that refuses if waiting runs exist without a rollback plan.</td><td>Any waiting run fails to resume after a deploy.</td></tr>
+        <tr><td class="mono">R3</td><td>Verifier passes an unrendered figure</td><td><span class="badge c-h">High</span></td><td><span class="badge c-h">High</span></td><td>Verify the rendered string; reject leftover <span class="mono">{{</span>, literal numbers outside the allowlist, and totals that do not recompute; inject wrong figures on every release.</td><td>One delivered artifact contains a placeholder or a number with no ledger record.</td></tr>
+        <tr><td class="mono">R4</td><td>Journal mistaken for the audit ledger</td><td><span class="badge c-h">High</span></td><td><span class="badge c-m">Medium</span></td><td>Dual-write StepRun and ToolInvocation rows in Karax; monthly replay with the engine offline; the engine journal is never exposed as the audit API.</td><td>An audit question cannot be answered from Karax alone.</td></tr>
+        <tr><td class="mono">R5</td><td>DBOS vendor or Conductor dependency</td><td><span class="badge c-m">Medium</span></td><td><span class="badge c-h">High</span></td><td>MIT library; adapter layer; own the watchdog; keep a tested Temporal branch; no Conductor-only feature on the critical path.</td><td>A required feature is Conductor-only, or DBOS ships a breaking major without a migration path.</td></tr>
+        <tr><td class="mono">R6</td><td>Hatchet stuck approvals if chosen instead</td><td><span class="badge c-h">High</span></td><td><span class="badge c-h">High</span></td><td>Not on the money path. Re-entry test: 500 parked approvals, worker kill, deploy with 25 waiting, 100% advance.</td><td>Any accepted approval does not advance within 30 seconds.</td></tr>
+        <tr><td class="mono">R7</td><td>License change or embedding restriction</td><td><span class="badge c-m">Medium</span></td><td><span class="badge c-h">High</span></td><td>License gate at selection; legal review before embedding; avoid SSPL/BSL/fair-code on the money path.</td><td>A vendor changes license or adds a multi-tenant restriction.</td></tr>
+        <tr><td class="mono">R8</td><td>Model deprecation or provider change</td><td><span class="badge c-h">High</span></td><td><span class="badge c-m">Medium</span></td><td>ModelCertification per step kind; pin IDs; re-certify on change; a version-level fallback, never a runtime router.</td><td>A pinned model is retired or its pass rate drops below the certified threshold.</td></tr>
+        <tr><td class="mono">R9</td><td>Prompt injection through a tool result</td><td><span class="badge c-h">High</span></td><td><span class="badge c-h">High</span></td><td>Least-privilege tools; typed arguments; no tool authority from content; approval for writes; scope checks in the tool, not the prompt.</td><td>A document or tool result attempts an undeclared action.</td></tr>
+        <tr><td class="mono">R10</td><td>Journal deserialization vulnerability</td><td><span class="badge c-m">Medium</span></td><td><span class="badge c-h">High</span></td><td>Pin Pydantic AI above 2.66.0; treat tool results as untrusted; no pickle; validate reconstructed types. <a href="#src-S18">[S18]</a></td><td>A tool result can influence a reconstructed object type.</td></tr>
+        <tr><td class="mono">R11</td><td>OTel or MCP breaking change</td><td><span class="badge c-m">Medium</span></td><td><span class="badge c-l">Low</span></td><td>Internal event schema is authoritative; pin the exporter and protocol versions; contract tests on upgrade.</td><td>A dependency upgrade changes span names or tool schemas.</td></tr>
+        <tr><td class="mono">R12</td><td>Builder speed produces unreviewed workflows</td><td><span class="badge c-m">Medium</span></td><td><span class="badge c-m">Medium</span></td><td>Publish gate: validate, rehearse, certify 5/5, shadow, then publish. No trigger until certified.</td><td>A published workflow has no eval case or failed certification.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="s12">
+  <div class="sechead"><span class="secnum">12</span><h2>The plan and the ask</h2></div>
+  <p class="dek">Two-week pilot, then 30/60/90. Every phase has an exit test and a way back.</p>
+  <p class="plain-note"><b>In one sentence:</b> prove it on one client for two weeks, then move 5, 60 and 100 percent of eligible workflows with a tested rollback.</p>  <div class="card" style="margin:16px 0;border-left:3px solid var(--accent)">
+    <div class="k">Three decisions we need</div>
+    <ol class="small" style="margin:8px 0 0">
+      <li><b>Approve the two-week pilot.</b> One workflow, real data, watched by the owner.</li>
+      <li><b>Approve one managed Postgres.</b> It is the only new infrastructure; MySQL stays the system of record.</li>
+      <li><b>Name the pilot client and five workflows.</b> Without real cases, certification is theatre.</li>
+    </ol>
+  </div>
+
+
+  <div class="grid3">
+    <div class="card"><div class="k">Week 0</div><h4>Freeze the contract</h4><ul class="small"><li>AutomationVersion and spec hash</li><li>Pin model and tool versions</li><li>Kill runtime router and tool search</li><li>Name the recovery owner</li><li>Pick the pilot client and 5 workflows</li></ul></div>
+    <div class="card"><div class="k">Weeks 1–2</div><h4>Pilot the journal</h4><ul class="small"><li>DBOS + Pydantic AI on one workflow</li><li>SQLite locally, Postgres in staging</li><li>Run the five chaos tests</li><li>20 real runs, shadowed</li><li>Exit: 0 duplicates, 100% recovery</li></ul></div>
+    <div class="card"><div class="k">Decision</div><h4>Pass or switch</h4><ul class="small"><li>Pass → 30/60/90 below</li><li>Fail replica/deploy → Temporal branch</li><li>Fail exactness → stop, fix verifier</li><li>No partial pass</li></ul></div>
+  </div>
+
+  <p class="plain-note simple-only"><b>The pilot passes only if:</b> a killed run resumes, a lost server is recovered, a deploy does not strand approvals, a repeat send is blocked, and a wrong number is rejected. The detailed method is in Full detail.</p>
+  <div class="tech">
+  <h3>The five chaos tests</h3>
+  <div class="tablewrap">
+    <table>
+      <caption>The pilot is not a demo. Each test has a binary pass condition.</caption>
+      <thead><tr><th style="width:30%">Test</th><th style="width:38%">Method</th><th>Pass condition</th></tr></thead>
+      <tbody>
+        <tr><td><b>Hard kill mid-step</b></td><td><span class="mono">os._exit</span> inside a step after its side effect, before its checkpoint; relaunch.</td><td>Completed steps do not re-execute; the in-flight step may; the external write happens once.</td></tr>
+        <tr><td><b>Lose a replica</b></td><td>Two workers, kill one for good while 20 runs wait.</td><td>All 20 finish without manual database surgery; recovery time under 60 seconds.</td></tr>
+        <tr><td><b>Deploy while waiting</b></td><td>Ship a code change with 25 approvals parked.</td><td>All 25 resume or pause safely; zero stranded; version pin proven.</td></tr>
+        <tr><td><b>Duplicate write</b></td><td>Call the send step twice with the same <span class="mono">run:step:item</span> key.</td><td>Exactly one external effect; the second is recorded as suppressed.</td></tr>
+        <tr><td><b>Wrong figure</b></td><td>Inject a wrong number into the rendered artifact.</td><td>The run fails before delivery; no score is lowered.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  </div>
+
+  <h3>30 / 60 / 90</h3>
+  <div class="tablewrap">
+    <table>
+      <caption>Traffic percentages are of eligible client workflows, not of all runs.</caption>
+      <thead><tr><th style="width:10%">Day</th><th style="width:34%">Scope</th><th style="width:34%">Exit test</th><th>Rollback</th></tr></thead>
+      <tbody>
+        <tr><td><b>30</b></td><td>5 workflows, Karax ledger tables, blocking verifier, durable approval, OTel export.</td><td>20 real runs; 0 duplicate writes; 0 numeric mismatches; p95 recovery under 60 s.</td><td>Flag per workflow back to v2; ledger rows are additive.</td></tr>
+        <tr><td><b>60</b></td><td>60% of eligible traffic; per-client queues; model certification; regression suite; shadow mode for new versions.</td><td>Run success ≥99.5%; approval latency within policy; cost per run within 10% of forecast.</td><td>Two runtimes side by side; spec hash routes traffic.</td></tr>
+        <tr><td><b>90</b></td><td>100% cut-over; retire v2 and local registries; monthly chaos drill; quarterly engine review.</td><td>No traffic on v2; every run pinned; replay from Karax offline passes.</td><td>Previous version restorable without data migration; Temporal branch hot.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="split">
+    <div class="card">
+      <div class="k">Success metrics</div>
+      <table style="font-size:.84rem">
+        <tbody>
+          <tr><td>Run success rate</td><td class="mono">≥ 99.5%</td></tr>
+          <tr><td>Duplicate external writes</td><td class="mono">0</td></tr>
+          <tr><td>Numeric mismatches delivered</td><td class="mono">0</td></tr>
+          <tr><td>Recovery time after kill</td><td class="mono">&lt; 60 s</td></tr>
+          <tr><td>Approval resume latency</td><td class="mono">&lt; 5 s</td></tr>
+          <tr><td>Schema rejection rate</td><td class="mono">&lt; 2%</td></tr>
+          <tr><td>Time to build a certified workflow</td><td class="mono">median &lt; 30 min</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="k">Triggers to move to Temporal</div>
+      <ul class="small">
+        <li>More than 2,000 concurrent waiting runs, or more than 50 starts per second.</li>
+        <li>Autoscaling removes workers more than five times a day.</li>
+        <li>The watchdog fails its monthly drill twice.</li>
+        <li>Workflows span multiple services or teams.</li>
+        <li>An audit requires the full event history in an OSS UI.</li>
+        <li>DBOS ships a breaking major without a migration path.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout decision">
+    <div class="ct">Rollback principle</div>
+    <p>Both runtimes stay behind a flag keyed by spec hash. The ledger is additive and engine-neutral. A rollback moves traffic, not data; no run is deleted, and no audit row is rewritten. If that sentence stops being true, the architecture has failed regardless of which engine won.</p>
+  </div>
+</section>
+
+<section id="s13">
+  <div class="sechead"><span class="secnum">13</span><h2>Open questions</h2></div>
+  <p class="dek">Stated plainly, so a reviewer can attack the right assumption.</p>
+
+  <div class="tablewrap">
+    <table>
+      <caption>If an answer changes, the ranking can change. The two that matter most are volume and deployment topology.</caption>
+      <thead><tr><th style="width:5%">#</th><th style="width:34%">Question</th><th style="width:34%">Assumption used here</th><th>Impact if wrong</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">Q1</td><td>What is the real run volume and concurrency?</td><td>Under 50 workflow starts/day and under 500 concurrent waits in year one.</td><td>Above 2,000 waits or 50 starts/s, Temporal becomes the default, not the exit.</td></tr>
+        <tr><td class="mono">Q2</td><td>How long do approvals actually wait?</td><td>Hours to several days, with occasional week-long cases.</td><td>If approvals are minutes, DBOS and Hatchet both simplify; if weeks, test DBOS retention and waiting-run limits.</td></tr>
+        <tr><td class="mono">Q3</td><td>What is the deployment topology?</td><td>Two or more FastAPI replicas behind a load balancer, autoscaled.</td><td>A single replica removes the replica-loss risk and strengthens DBOS; autoscaling strengthens Temporal.</td></tr>
+        <tr><td class="mono">Q4</td><td>Who owns recovery at 3 a.m.?</td><td>A named on-call engineer with a runbook and a watchdog.</td><td>No owner means Temporal's automatic recovery is worth the ops cost.</td></tr>
+        <tr><td class="mono">Q5</td><td>Is the new Postgres managed, backed up and monitored?</td><td>Yes; one managed instance, PITR, connection pooling.</td><td>If not, fix that before choosing an engine. Every finalist depends on it.</td></tr>
+        <tr><td class="mono">Q6</td><td>Is BSL or SSPL acceptable for internal production?</td><td>No; the requirement is permissive OSS.</td><td>If yes, Restate re-enters and may win on architecture.</td></tr>
+        <tr><td class="mono">Q7</td><td>Which model providers are approved, and can data leave the VPC?</td><td>Multiple providers; no client data to unapproved models; self-host option required.</td><td>Constrains the model edge, not the engine; pin and certify either way.</td></tr>
+        <tr><td class="mono">Q8</td><td>How long is journal retention, and does it contain PII?</td><td>Journals contain prompts and tool results; retention is policy-bound.</td><td>Redaction and retention become engine-selection criteria; DBOS retention is configurable, Temporal history is not a document store.</td></tr>
+        <tr><td class="mono">Q9</td><td>Can the team run a chaos drill every month?</td><td>Yes, one hour per month.</td><td>Without drills, the watchdog is untested code and the DBOS recommendation weakens.</td></tr>
+        <tr><td class="mono">Q10</td><td>How transferable is the independent benchmark?</td><td>Directionally, not numerically; single team, single agent, disclosed method.</td><td>Treat ranks as hypotheses; the pilot is the actual measurement.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Known gaps in this research</h3>
+  <ul>
+    <li><b>No conference transcripts or peer-reviewed papers.</b> The decision does not rest on either, but a production talk from a DBOS or Temporal user at similar scale would raise confidence.</li>
+    <li><b>Temporal, Hatchet, Restate and Prefect were not executed.</b> Their findings are documentary and issue-based, not observed. The pilot closes this for the winner only.</li>
+    <li><b>No live model calls.</b> Provider portability is verified at the API level, not measured for quality, latency or cost.</li>
+    <li><b>Single-team benchmark.</b> The Cenna test is unusually well documented, but it is one team, one agent and one Postgres. Use it to choose what to test, not what to believe.</li>
+    <li><b>No legal review.</b> BSL, SSPL and fair-code conclusions are engineering readings, not legal advice.</li>
+  </ul>
+</section>
+<section id="s14">
+  <div class="sechead"><span class="secnum">14</span><h2>Sources</h2></div>
+  <p class="dek">Seventy-five sources and eight research papers, all accessed 30 November 2026 unless marked local.</p>
+  <p class="plain-note simple-only"><b>In one sentence:</b> 75 sources, dated and graded. The full table is in Full detail; nothing in the board brief depends on a source you cannot inspect.</p>
+
+  <div class="tech">
+  <h3>A · Inputs and current state</h3>
+  <div class="tablewrap">
+    <table>
+      <caption>Local documents supplied for this review.</caption>
+      <thead><tr><th style="width:7%">ID</th><th style="width:38%">Source</th><th>What it supported</th><th style="width:10%">Conf.</th></tr></thead>
+      <tbody>
+        <tr id="src-S01"><td class="mono">S01</td><td>WORKFLOW_RUNTIME_AUDIT.html <span class="small muted">(local, 29 Nov 2026)</span></td><td>Current architecture, nine causes, five trust conditions, ledger schema, DBOS/Trigger.dev comparison.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S02"><td class="mono">S02</td><td>Fin9_Workflow_Quality_Control_Decision_Report.pdf <span class="small muted">(local, 30 Nov 2026)</span></td><td>Six safety defects, DBOS pilot, Hatchet next, Temporal later, licence constraints.</td><td><span class="badge c-h">High</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>B · Engines, recovery and production evidence</h3>
+  <div class="tablewrap">
+    <table>
+      <caption>Official documentation, issue trackers, independent benchmarks and postmortems.</caption>
+      <thead><tr><th style="width:7%">ID</th><th style="width:38%">Source</th><th>What it supported</th><th style="width:10%">Conf.</th></tr></thead>
+      <tbody>
+        <tr id="src-S03"><td class="mono">S03</td><td><a href="https://docs.dbos.dev/production/workflow-recovery">DBOS · Workflow Recovery</a></td><td>Per-executor recovery, <span class="mono">recover_workflows</span>, Conductor behaviour, concurrent-recovery caveat.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S04"><td class="mono">S04</td><td><a href="https://docs.dbos.dev/python/tutorials/upgrading-workflows">DBOS · Upgrading workflows</a></td><td>Patching, pinned application version, auto-upgrade as an Enterprise feature.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S05"><td class="mono">S05</td><td><a href="https://docs.dbos.dev/python/integrating-dbos">DBOS · Integrating DBOS</a></td><td>SQLite default, Postgres for production, in-process library model.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S06"><td class="mono">S06</td><td><a href="https://www.dbos.dev/pricing">DBOS · Pricing</a></td><td>Conductor Teams at $499/month; dashboard and distributed recovery are paid operations.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S07"><td class="mono">S07</td><td><a href="https://cenna.io/blog/best-workflow-engine-for-enterprise-ai-agents">Cenna · DBOS, Temporal and Hatchet pushed to their limits</a> <span class="small muted">(28 Oct 2026)</span></td><td>Replica loss, deploy-in-flight, 2,000 parked approvals, LOC, DB growth, throughput, connection counts, universal re-send finding.</td><td><span class="badge c-m">Medium</span></td></tr>
+        <tr id="src-S08"><td class="mono">S08</td><td><a href="https://github.com/hatchet-dev/hatchet/issues/4969">Hatchet issue #4969</a></td><td>Stale retry count after worker-loss reassignment; closed 15 Oct 2026 with no visible fix.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S09"><td class="mono">S09</td><td><a href="https://docs.hatchet.run/v1/durable-execution">Hatchet · Durable execution</a></td><td>Event log, replay from last checkpoint, core wait/spawn assumptions.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S10"><td class="mono">S10</td><td><a href="https://docs.hatchet.run/v1/task-eviction">Hatchet · Task eviction</a></td><td>Worker slot released while waiting; task body re-runs on resume, so side effects are unsafe.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S11"><td class="mono">S11</td><td><a href="https://hatchet.run/announcement">Hatchet · v2 announcement</a> <span class="small muted">(9 Nov 2026)</span></td><td>v2 surface, durable streams, sandboxes, serverless endpoints, $5.7M seed.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S12"><td class="mono">S12</td><td><a href="https://temporal.io/pricing">Temporal · Cloud pricing</a></td><td>$50 per million actions, storage rates, support add-on, included actions.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S13"><td class="mono">S13</td><td><a href="https://docs.temporal.io/ai">Temporal · Durable AI</a></td><td>Agent harness integrations (Gemini, OpenAI Agents SDK, Pydantic AI), durable AI positioning.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S14"><td class="mono">S14</td><td><a href="https://docs.temporal.io/worker-versioning">Temporal · Worker versioning</a></td><td>Deployments, build IDs, versioning behaviour; why deploys do not strand runs.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S15"><td class="mono">S15</td><td><a href="https://docs.temporal.io/develop/typescript/best-practices/data-handling/external-storage">Temporal · Payload limits</a></td><td>2 MB per payload and 50 MB history; external storage guidance.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S19"><td class="mono">S19</td><td><a href="https://github.com/restatedev/restate/blob/main/LICENSE">Restate · LICENSE</a></td><td>Business Source License 1.1; not OSI open source.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S20"><td class="mono">S20</td><td><a href="https://restate.dev/blog/announcing-restate-1.0-restate-cloud-and-our-seed-funding-round">Restate · 1.0 announcement</a></td><td>Single binary, workflows-as-code, exactly-once between handlers, idempotency keys.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S21"><td class="mono">S21</td><td><a href="https://docs.restate.dev/ai/patterns/sessions">Restate · Durable sessions</a></td><td>Virtual objects, per-key state, one write handler at a time; the per-client isolation model.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S22"><td class="mono">S22</td><td><a href="https://github.com/inngest/inngest/blob/main/LICENSE.md">Inngest · LICENSE</a></td><td>Server Side Public License 1.0 with Apache 2.0 future licence.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S23"><td class="mono">S23</td><td><a href="https://github.com/inngest/inngest/issues/3892">Inngest issue #3892</a></td><td>Self-hosted RSS growth; memory never reclaimed without restart.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S24"><td class="mono">S24</td><td><a href="https://github.com/inngest/inngest/issues/4528">Inngest issue #4528</a></td><td>Self-hosted connect fails across multiple replicas; gateway advertises loopback.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S25"><td class="mono">S25</td><td><a href="https://github.com/inngest/inngest/issues/4909">Inngest issue #4909</a></td><td>Pause aggregator leak for <span class="mono">step.waitForEvent</span> on self-host.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S51"><td class="mono">S51</td><td><a href="https://github.com/earendil-works/absurd">earendil-works/absurd</a></td><td>2,582 stars, Apache-2.0, Postgres stored procedures, “an experiment in durability”.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S52"><td class="mono">S52</td><td><a href="https://github.com/Kludex/pgtask">Kludex/pgtask</a></td><td>125 stars, Postgres-native durable task engine; too young for the money path.</td><td><span class="badge c-m">Medium</span></td></tr>
+        <tr id="src-S53"><td class="mono">S53</td><td><a href="https://trigger.dev/docs/self-hosting/docker">Trigger.dev · Docker self-hosting</a></td><td>No checkpoint support, no warm starts, no autoscaling when self-hosted.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S57"><td class="mono">S57</td><td><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-84298">CVE-2026-84298 · Hatchet</a></td><td>Tenant authorization bypass via user-controlled key; fixed in 0.95.3; CVSS 3.1 low.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S58"><td class="mono">S58</td><td><a href="https://dbos.dev/case-studies/orderful-resilient-edi-at-scale">DBOS · Orderful case study</a></td><td>2M EDI workflows/day; agent harness with multi-day human approvals; vendor-authored.</td><td><span class="badge c-l">Low</span></td></tr>
+        <tr id="src-S59"><td class="mono">S59</td><td><a href="https://docs.dbos.dev/conductor/overview">DBOS · Conductor overview</a></td><td>Automated distributed recovery, observability and management are Conductor features.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S60"><td class="mono">S60</td><td><a href="https://github.com/dbos-inc/dbos-transact-py">dbos-inc/dbos-transact-py</a></td><td>1,708 stars, 49 contributors, 276 commits in 52 weeks, 35 releases in 12 months.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S61"><td class="mono">S61</td><td><a href="https://pypi.org/">PyPI JSON API</a> <span class="small muted">(19 packages queried)</span></td><td>Current versions and upload dates for every Python finalist; source of the LangGraph 1.2.24 correction.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S63"><td class="mono">S63</td><td><a href="https://temporal.io/blog/october-2026-temporal-product-edition">Temporal · October 2026 product edition</a></td><td>Nexus standalone operations, proxy encryption, serverless workers.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S65"><td class="mono">S65</td><td><a href="https://docs.dbos.dev/conductor/self-hosting/hosting-conductor">DBOS · Self-hosting Conductor</a></td><td>Conductor is under a proprietary licence and requires a licence key.</td><td><span class="badge c-h">High</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>C · Agent layer, model edge and telemetry</h3>
+  <div class="tablewrap">
+    <table>
+      <caption>Typed agents, provider portability, security and export conventions.</caption>
+      <thead><tr><th style="width:7%">ID</th><th style="width:38%">Source</th><th>What it supported</th><th style="width:10%">Conf.</th></tr></thead>
+      <tbody>
+        <tr id="src-S16"><td class="mono">S16</td><td><a href="https://pydantic.dev/docs/ai/capabilities/durable_execution/overview">Pydantic AI · Durable execution overview</a></td><td>Nine engines plus a builder; journaling of model requests and tools; durability versus persistence.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S17"><td class="mono">S17</td><td><a href="https://pydantic.dev/docs/ai/capabilities/durable_execution/dbos/">Pydantic AI · DBOS</a></td><td><span class="mono">DBOSDurability</span> capability; deterministic workflow body; steps wrap model and MCP calls.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S18"><td class="mono">S18</td><td><a href="https://nvd.nist.gov/vuln/detail/CVE-2026-133505">CVE-2026-133505 · Pydantic AI</a></td><td>Tool result reconstructed as a file object in durable history; type confusion and SSRF; fixed in 2.66.0.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S48"><td class="mono">S48</td><td><a href="https://github.com/open-telemetry/semantic-conventions-genai/releases/tag/v0.1.0">OpenTelemetry GenAI v0.1.0</a> <span class="small muted">(21 Nov 2026)</span></td><td>First standalone release; breaking span and attribute changes; still 0.x.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S66"><td class="mono">S66</td><td><a href="https://github.com/BerriAI/litellm/blob/main/LICENSE">LiteLLM · LICENSE</a></td><td>MIT outside <span class="mono">litellm/enterprise/</span>; enterprise directory has separate terms.</td><td><span class="badge c-h">High</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>D · Orchestrators, agent graphs, serverless and builders</h3>
+  <div class="tablewrap">
+    <table>
+      <caption>The adjacent categories that were considered and cut.</caption>
+      <thead><tr><th style="width:7%">ID</th><th style="width:38%">Source</th><th>What it supported</th><th style="width:10%">Conf.</th></tr></thead>
+      <tbody>
+        <tr id="src-S26"><td class="mono">S26</td><td><a href="https://www.prefect.io/solutions/durable-execution">Prefect · Durable execution</a></td><td>Result caching, embedded workers, “resume not replay”; the durability boundary is the task.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S27"><td class="mono">S27</td><td><a href="https://github.com/PrefectHQ/prefect/issues/23398">Prefect issue #23398</a></td><td>Reschedule after SIGTERM skipped triggered pauses; closed 30 Oct 2026.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S28"><td class="mono">S28</td><td><a href="https://github.com/advisories/GHSA-7pm4-56h2-5rxr">Prefect advisory GHSA-7pm4-56h2-5rxr</a></td><td>Git flag injection leading to worker RCE in 3.1.11–3.6.24.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S29"><td class="mono">S29</td><td><a href="https://docs.langchain.com/oss/python/langgraph/checkpointers">LangGraph · Checkpointers</a></td><td>Checkpoints and pending writes; graph state, not arbitrary side-effect durability.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S30"><td class="mono">S30</td><td><a href="https://github.com/langchain-ai/langgraph/issues/8039">LangGraph issue #8039</a></td><td><span class="mono">durability="sync"</span> write ordering unenforced; resume may re-execute a node.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S31"><td class="mono">S31</td><td><a href="https://github.com/langchain-ai/langgraph/issues/9397">LangGraph issue #9397</a></td><td><span class="mono">durability="exit"</span> can drop a completed sibling's writes; resume re-runs it.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S32"><td class="mono">S32</td><td><a href="https://pypi.org/project/langgraph/">PyPI · langgraph</a></td><td>1.2.24 released 20 Nov 2026; no 2.0 exists.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S33"><td class="mono">S33</td><td><a href="https://airflow.apache.org/blog/airflow-3.1.0/">Airflow 3.1 · Human-centred workflows</a></td><td><span class="mono">HITLOperator</span> pauses in a deferred state and renders a review form.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S34"><td class="mono">S34</td><td><a href="https://vercel.com/blog/introducing-workflow">Vercel · Workflow Development Kit</a></td><td><span class="mono">use workflow</span> / <span class="mono">use step</span> directives; TypeScript language-level durability.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S35"><td class="mono">S35</td><td><a href="https://blog.cloudflare.com/workflows-ga-production-ready-durable-execution">Cloudflare · Workflows GA</a></td><td>Step-based durable execution on Workers; <span class="mono">waitForEvent</span>; no self-host.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S36"><td class="mono">S36</td><td><a href="https://aws.amazon.com/lambda/lambda-durable-functions">AWS · Lambda durable functions</a></td><td>Checkpointed steps, suspend up to one year, pay only active compute.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S49"><td class="mono">S49</td><td><a href="https://blog.modelcontextprotocol.io/posts/2026-07-28-release-candidate">MCP · 2026-07-28 specification</a></td><td>Stateless core, MCP Apps, Tasks extension, OAuth alignment, deprecation policy.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S50"><td class="mono">S50</td><td><a href="https://github.com/a2aproject/A2A/releases">A2A · Releases</a></td><td>v1.0.1 production standard for agent-to-agent communication.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S67"><td class="mono">S67</td><td><a href="https://github.com/open-workflow-specification/specification">Open Workflow Specification</a></td><td>Vendor-neutral workflow DSL, v1.1; low adoption, no money-path execution semantics.</td><td><span class="badge c-m">Medium</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>E · Licences, health, funding and community</h3>
+  <div class="tablewrap">
+    <table>
+      <caption>Vendor and licence facts that change the ranking, not the feature list.</caption>
+      <thead><tr><th style="width:7%">ID</th><th style="width:38%">Source</th><th>What it supported</th><th style="width:10%">Conf.</th></tr></thead>
+      <tbody>
+        <tr id="src-S37"><td class="mono">S37</td><td><a href="https://docs.n8n.io/privacy-and-security/sustainable-use-license">n8n · Sustainable Use License</a></td><td>Internal business use only; not OSI; enterprise features separate.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S38"><td class="mono">S38</td><td><a href="https://community.n8n.io/t/trying-to-create-a-multi-tenant-n8n-system-without-breaking-tos/260676">n8n community · multi-tenant</a></td><td>Multi-tenant operation requires an embed/commercial agreement.</td><td><span class="badge c-m">Medium</span></td></tr>
+        <tr id="src-S39"><td class="mono">S39</td><td><a href="https://github.com/langgenius/dify/blob/main/LICENSE">Dify · LICENSE</a></td><td>Modified Apache 2.0; multi-tenant use needs written permission; logo retention.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S40"><td class="mono">S40</td><td><a href="https://github.com/windmill-labs/windmill/blob/main/LICENSE">Windmill · LICENSE</a></td><td>AGPL-3.0 plus Apache and proprietary enterprise files.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S41"><td class="mono">S41</td><td><a href="https://github.com/FlowiseAI/Flowise">FlowiseAI/Flowise</a></td><td>Repository archived August 2026; treat as abandoned.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S42"><td class="mono">S42</td><td><a href="https://github.com/conductor-oss/conductor">conductor-oss/conductor</a></td><td>Active Apache-2.0 fork; 32,525 stars; Java server plus worker SDKs.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S43"><td class="mono">S43</td><td><a href="https://www.reuters.com/business/temporals-valuation-spikes-126-billion-lightspeed-led-funding-round-2026-09-14/">Reuters · Temporal raises $550M</a></td><td>$12.55B valuation, ~$250M ARR, 4,300 Cloud customers, 570 employees.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S44"><td class="mono">S44</td><td><a href="https://dbos.dev/about">DBOS · About</a></td><td>$8.5M raised since 2024; small team; MIT-Stanford lineage.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S45"><td class="mono">S45</td><td><a href="https://www.businesswire.com/news/home/20260930945523/en/">BusinessWire · Restate $20M Series A</a></td><td>$20M Series A, $27M total, September 2026.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S46"><td class="mono">S46</td><td><a href="https://siliconangle.com/2026/01/16/database-maker-clickhouse-raises-400m-acquires-ai-observability-startup-langfuse">SiliconANGLE · ClickHouse acquires Langfuse</a></td><td>Ownership change for the observability layer; MIT core plus EE.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S47"><td class="mono">S47</td><td><a href="https://github.com/golemcloud/golem/blob/main/LICENSE">Golem · LICENSE</a></td><td>Business Source License 1.1.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S54"><td class="mono">S54</td><td><a href="https://nango.dev/blog/migrating-from-temporal-to-a-postgres-based-task-orchestrator">Nango · Migrating off Temporal</a></td><td>Untrusted user code defeated replay; Temporal reduced to an expensive queue; enterprise adoption friction.</td><td><span class="badge c-m">Medium</span></td></tr>
+        <tr id="src-S55"><td class="mono">S55</td><td><a href="https://daylight.ai/blog/how-we-migrated-off-temporal-cloud-without-downtime">Daylight · Migrating off Temporal Cloud</a></td><td>Schedules dominated the Cloud bill; data residency drove self-hosting.</td><td><span class="badge c-m">Medium</span></td></tr>
+        <tr id="src-S56"><td class="mono">S56</td><td><a href="https://magnitude.ai/blog/why-agentic-work-outgrows-the-job-queue-part-2-what-durable-execution-buys-you-and-what-it-costs">Magnitude · Why agentic work outgrows the job queue</a></td><td>Event history as observability; human steps as workflow primitives; cost of the move.</td><td><span class="badge c-m">Medium</span></td></tr>
+        <tr id="src-S62"><td class="mono">S62</td><td><a href="https://jsjson.com/blog/durable-execution-patterns-guide">Durable Execution 模式深度解析</a> <span class="small muted">(Chinese)</span></td><td>Independent regional analysis reaching the same DBOS/Temporal/Restate trilemma.</td><td><span class="badge c-m">Medium</span></td></tr>
+        <tr id="src-S64"><td class="mono">S64</td><td><a href="https://www.dbos.dev/customer-stories">DBOS · Customer stories</a></td><td>Notion, Orderful, Goblins; production claims, vendor-authored.</td><td><span class="badge c-l">Low</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  </div>
+  <h3>F · 2026 research papers</h3>
+  <div class="tablewrap">
+    <table>
+      <caption>Recent papers used for the future-facing sections. Preprints are marked by venue.</caption>
+      <thead><tr><th style="width:7%">ID</th><th style="width:40%">Paper</th><th style="width:18%">Venue</th><th>What it supported</th><th style="width:10%">Conf.</th></tr></thead>
+      <tbody>
+        <tr id="src-S68"><td class="mono">S68</td><td><a href="https://arxiv.org/abs/2607.13617">A Telemetry-Driven Model for Quantifying Upgrade Risk in Durable Workflow Execution</a></td><td>arXiv, Jul 2026</td><td>Deploy risk for in-flight runs; risk score and migrate/review/pin policy.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S69"><td class="mono">S69</td><td><a href="https://arxiv.org/abs/2606.08049">SKILL.nb: Selective Formalization and Gated Execution for Durable Agent Workflows</a></td><td>arXiv, Jun 2026</td><td>Evidence-calibrated gates; 91.7% retention across re-executions.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S70"><td class="mono">S70</td><td><a href="https://arxiv.org/abs/2603.20356">Agentproof: Static Verification of Agent Workflow Graphs</a></td><td>arXiv, Mar 2026</td><td>Static human-gate and topology checks; 55% violation rate on a curated benchmark.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S71"><td class="mono">S71</td><td><a href="https://arxiv.org/abs/2606.04990">From Agent Traces to Trust: A Survey of Evidence Tracing and Execution Provenance in LLM Agents</a></td><td>TMLR 2026</td><td>Provenance gaps: full-chain benchmark and tamper-evident traces.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S72"><td class="mono">S72</td><td><a href="https://arxiv.org/abs/2606.06523">Lean4Agent: Formal Modeling and Verification for Agent Workflow and Trajectory</a></td><td>NeurIPS 2026</td><td>Verified workflows outperform failing ones by 11.94%.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S73"><td class="mono">S73</td><td><a href="https://doi.org/10.13140/rg.2.2.32305.13928">Application-Revision Compatibility for Durable Checkpoints in Stateful Agent Workflows</a></td><td>Zenodo, Nov 2026</td><td>LangGraph checkpoint compatibility; single-framework caveat.</td><td><span class="badge c-m">Medium</span></td></tr>
+        <tr id="src-S74"><td class="mono">S74</td><td><a href="https://doi.org/10.1145/3711896.3736570">Evaluation and Benchmarking of LLM Agents: A Survey</a></td><td>KDD 2025</td><td>Enterprise reliability and compliance are under-served by agent evaluation.</td><td><span class="badge c-h">High</span></td></tr>
+        <tr id="src-S75"><td class="mono">S75</td><td><a href="https://doi.org/10.36227/techrxiv.176857875.58164328/v1">Beyond Static Interrupts: Context-Aware Human-in-the-Loop as a Cognitive Process for Trustworthy LLM Agents</a></td><td>TechRxiv, Jan 2026</td><td>Human approval as a first-class event, not a static interrupt.</td><td><span class="badge c-m">Medium</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <details>
+    <summary>Diagram sources (Mermaid) — architecture and migration flow</summary>
+    <div class="inner">
+      <p class="small muted">The report renders these as inline SVG for offline reliability. The Mermaid source is included for review and export.</p>
+<pre><button class="copy" type="button">Copy</button><code>flowchart LR
+  A[Builder / chat capture] --&gt; B[Compile + validate]
+  B --&gt; C[AutomationVersion&lt;br/&gt;spec_hash]
+  C --&gt; D[Karax run pin]
+  D --&gt; E[DBOS workflow]
+  E --&gt; F[Pydantic AI agent step]
+  F --&gt; G[Model edge: pinned IDs]
+  E --&gt; H[(Postgres journal)]
+  E --&gt; I[Karax ledger&lt;br/&gt;StepRun / ToolInvocation]
+  I --&gt; J[Blocking verifier]
+  J --&gt; K[Human approval]
+  K --&gt; L[Idempotent send]
+  I --&gt; M[OTel GenAI export]</code></pre>
+<pre><button class="copy" type="button">Copy</button><code>gantt
+  title 90-day migration
+  dateFormat YYYY-MM-DD
+  section Contract
+  Freeze version + pins      :a1, 2026-12-01, 7d
+  section Pilot
+  One workflow + chaos tests :a2, after a1, 14d
+  section Scale
+  5 workflows, 60% traffic   :a3, after a2, 30d
+  section Cutover
+  100% + retire v2           :a4, after a3, 30d</code></pre>
+    </div>
+  </details>
+</section>
+
+<footer class="footer">
+  <div><b>Durable Workflow Architecture</b> · decision report · 30 November 2026 · evidence cut-off 05:30 IST</div>
+  <div>Prepared for the Karax / Fin9 engineering and product leads. No vendor reviewed this document. No affiliate links.</div>
+</footer>
+</div>
+</main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var CRIT = ["Stability","Exactness","Model","Speed","DX","Observability","Ecosystem","Maturity","License","Ops"];
+  var DATA = [
+    {id:"dbos",short:"DBOS",name:"DBOS + Pydantic AI",note:"Embedded library · MIT · one Postgres",verdict:"adopt",why:"Cheapest fit. Saves progress in our own database; no new service. Needs a recovery owner.",s:[4,5,5,5,4,3,4,3,4,5]},
+    {id:"temporal",short:"Temporal",name:"Temporal + Pydantic AI",note:"Server engine · MIT · full history",verdict:"adopt",why:"Safest under failure, but adds a cluster and a learning curve.",s:[5,4,5,3,3,5,5,5,5,2]},
+    {id:"hatchet",short:"Hatchet",name:"Hatchet + Pydantic AI",note:"Engine + dashboard · MIT · 0.120",verdict:"watch",why:"Right dashboard and price, but stalled approval runs at scale.",s:[2,4,5,4,4,5,5,4,5,4]},
+    {id:"restate",short:"Restate",name:"Restate + Pydantic AI",note:"Single binary · BSL 1.1 · virtual objects",verdict:"pilot",why:"Best per-client design, blocked by its licence.",s:[4,4,5,4,3,3,4,4,1,5]},
+    {id:"prefect",short:"Prefect",name:"Prefect + Pydantic AI",note:"Orchestrator · Apache-2.0 · result caching",verdict:"pilot",why:"Friendly middle ground; save points are task results, not a full run journal.",s:[2,3,5,4,4,4,4,4,5,3]},
+    {id:"inngest",short:"Inngest",name:"Inngest (Python SDK)",note:"Event engine · SSPL 1.0",verdict:"reject",why:"Not open source, and self-hosting has open defects.",s:[2,3,4,4,3,4,4,3,1,3]},
+    {id:"langgraph",short:"LangGraph",name:"LangGraph + checkpointer",note:"Agent graph · MIT · persistence, not durability",verdict:"pilot",why:"Great agent graph; its save points do not protect side effects.",s:[2,2,5,4,3,3,3,5,5,4]},
+    {id:"n8n",short:"n8n",name:"n8n",note:"Visual builder · Sustainable Use",verdict:"reject",why:"Fastest to build, but licence and audit limits block client money.",s:[1,1,4,5,4,2,4,5,1,4]},
+    {id:"build",short:"Build",name:"Thin Postgres journal (build)",note:"3 tables + outbox · your code",verdict:"watch",why:"You own everything, including recovery and versioning. Too much for now.",s:[3,3,5,2,3,2,2,5,5,5]},
+    {id:"trigger",short:"Trigger",name:"Trigger.dev v4",note:"TS task platform · no self-host checkpoints",verdict:"reject",why:"TypeScript-first; self-host lacks checkpoints and autoscaling.",s:[3,2,2,4,4,5,4,4,5,2]}
+  ];
+  var V = {adopt:["Adopt","v-adopt"],pilot:["Pilot","v-pilot"],watch:["Watch","v-watch"],reject:["Reject","v-reject"]};
+  var BASE = [22,16,10,10,10,7,4,7,8,6];
+  var weights = BASE.slice();
+  var sortKey = "total", sortDir = -1, fv = "", q = "";
+  var COLOR = {dbos:"#b4441f",temporal:"#145c56",hatchet:"#8a6414",restate:"#6b5a8a",other:"#9a8f7d"};
+
+  function totals(){
+    var sw = weights.reduce(function(a,b){return a+b;},0);
+    var out = {};
+    DATA.forEach(function(d){
+      var t = 0;
+      for(var i=0;i<10;i++) t += d.s[i]*weights[i];
+      out[d.id] = sw ? (t/sw)*20 : 0;
+    });
+    return out;
+  }
+  function ranked(){
+    var tt = totals();
+    return DATA.slice().sort(function(a,b){return tt[b.id]-tt[a.id];}).map(function(d,i){
+      return {d:d, score:tt[d.id], rank:i+1};
+    });
+  }
+  function sortVal(row,key){
+    if(key==="rank") return row.rank;
+    if(key==="name") return row.d.name.toLowerCase();
+    if(key==="total") return row.score;
+    if(key==="verdict") return V[row.d.verdict][0];
+    if(key==="why") return row.d.why.toLowerCase();
+    if(key.indexOf("s")===0) return row.d.s[+key.slice(1)];
+    return row.score;
+  }
+  function rows(){
+    var r = ranked();
+    if(q){
+      var needle = q.toLowerCase();
+      r = r.filter(function(x){
+        return (x.d.name+" "+x.d.note+" "+x.d.why+" "+V[x.d.verdict][0]).toLowerCase().indexOf(needle)>=0;
+      });
+    }
+    if(fv) r = r.filter(function(x){return x.d.verdict===fv;});
+    r.sort(function(a,b){
+      var x = sortVal(a,sortKey), y = sortVal(b,sortKey);
+      if(typeof x==="string") return sortDir*x.localeCompare(y);
+      return sortDir*(x-y);
+    });
+    return r;
+  }
+  function renderTable(){
+    var body = document.getElementById("scoreBody");
+    var r = rows();
+    if(!r.length){
+      body.innerHTML = '<tr><td colspan="15" class="small muted">No stack matches that filter.</td></tr>';
+      return;
+    }
+    body.innerHTML = r.map(function(x){
+      var d = x.d, v = V[d.verdict];
+      var cells = d.s.map(function(s,i){
+        return '<td class="num tech" title="'+CRIT[i]+': '+s+'/5">'+s+'</td>';
+      }).join("");
+      return '<tr>'+
+        '<td class="num rank">'+x.rank+'</td>'+
+        '<td><b>'+d.name+'</b><div class="small muted tech">'+d.note+'</div></td>'+
+        '<td class="num score">'+x.score.toFixed(1)+'</td>'+
+        '<td><span class="verdict-badge '+v[1]+'">'+v[0]+'</span></td>'+
+        '<td class="why small">'+d.why+'</td>'+
+        cells+'</tr>';
+    }).join("");
+    var sw = weights.reduce(function(a,b){return a+b;},0);
+    document.getElementById("wsum").textContent = sw===0 ? "0 → —" : (sw===100 ? "100" : sw+" → 100");
+    document.getElementById("scoreCaption").textContent = "Weights sum to "+sw+". Totals are weighted averages ×20; 5.00 reads as 100. Sorting and filtering do not change the rank.";
+  }
+
+  function svg(w,h,inner){
+    return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" role="img">'+inner+'</svg>';
+  }
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+  function drawBar(){
+    var r = ranked(), w=520, rowH=30, top=12, left=118, right=58;
+    var inner = '<text x="0" y="8" font-size="10" fill="currentColor" opacity=".55">Weighted total (0–100)</text>';
+    r.forEach(function(x,i){
+      var y = top + i*rowH + 8;
+      var bw = Math.max(2, (x.score/100)*(w-left-right));
+      var col = (x.rank<=2) ? COLOR[x.d.id] : COLOR.other;
+      inner += '<text x="'+left+'" y="'+(y+10)+'" text-anchor="end" font-size="11" fill="currentColor">'+esc(x.d.short)+'</text>';
+      inner += '<rect x="'+left+'" y="'+y+'" width="'+(w-left-right)+'" height="14" fill="currentColor" opacity=".07"/>';
+      inner += '<rect x="'+left+'" y="'+y+'" width="'+bw+'" height="14" fill="'+col+'"><title>'+esc(x.d.name)+': '+x.score.toFixed(1)+'/100</title></rect>';
+      inner += '<text x="'+(left+bw+6)+'" y="'+(y+11)+'" font-size="10" fill="currentColor" opacity=".8">'+x.score.toFixed(1)+'</text>';
+    });
+    document.getElementById("barChart").innerHTML = svg(w, top+10*rowH+10, inner);
+  }
+
+  function drawScatter(){
+    var r = ranked(), w=520,h=340, L=46,R=486,T=24,B=286;
+    var inner = "";
+    for(var g=1;g<=5;g++){
+      var x = L+(g/5)*(R-L), y = B-(g/5)*(B-T);
+      inner += '<line x1="'+x+'" y1="'+T+'" x2="'+x+'" y2="'+B+'" stroke="currentColor" opacity=".08"/>';
+      inner += '<line x1="'+L+'" y1="'+y+'" x2="'+R+'" y2="'+y+'" stroke="currentColor" opacity=".08"/>';
+      inner += '<text x="'+x+'" y="'+(B+14)+'" text-anchor="middle" font-size="9" fill="currentColor" opacity=".5">'+g+'</text>';
+      inner += '<text x="'+(L-8)+'" y="'+(y+3)+'" text-anchor="end" font-size="9" fill="currentColor" opacity=".5">'+g+'</text>';
+    }
+    inner += '<text x="'+(L+R)/2+'" y="'+(B+30)+'" text-anchor="middle" font-size="10" fill="currentColor" opacity=".6">Stability →</text>';
+    inner += '<text x="14" y="'+(T+B)/2+'" font-size="10" fill="currentColor" opacity=".6" transform="rotate(-90 14 '+((T+B)/2)+')">Creation speed →</text>';
+    r.forEach(function(x){
+      var px = L+(x.d.s[0]/5)*(R-L), py = B-(x.d.s[3]/5)*(B-T);
+      var rad = 5 + (x.score/100)*8;
+      var col = (x.rank<=2) ? COLOR[x.d.id] : COLOR.other;
+      inner += '<circle cx="'+px+'" cy="'+py+'" r="'+rad+'" fill="'+col+'" opacity="'+(x.rank<=2?0.85:0.45)+'"><title>'+esc(x.d.name)+' — stability '+x.d.s[0]+', speed '+x.d.s[3]+', score '+x.score.toFixed(1)+'</title></circle>';
+    });
+    var placed = [];
+    function fits(bx,by,bw,bh){
+      if(bx<L-4 || bx+bw>R+4 || by<T-4 || by+bh>B+4) return false;
+      for(var k=0;k<placed.length;k++){
+        var p=placed[k];
+        if(bx < p.x+p.w && bx+bw > p.x && by < p.y+p.h && by+bh > p.y) return false;
+      }
+      return true;
+    }
+    r.forEach(function(x){
+      var px = L+(x.d.s[0]/5)*(R-L), py = B-(x.d.s[3]/5)*(B-T);
+      var rad = 5 + (x.score/100)*8;
+      var label = x.d.short, tw = label.length*5.5+2, th = 11;
+      var cands = [
+        {x:px+rad+4, y:py-6, a:"start"},
+        {x:px-rad-4-tw, y:py-6, a:"start"},
+        {x:px-tw/2, y:py-rad-15, a:"start"},
+        {x:px-tw/2, y:py+rad+6, a:"start"},
+        {x:px+rad+2, y:py+rad-4, a:"start"},
+        {x:px-rad-2-tw, y:py+rad-4, a:"start"}
+      ];
+      for(var c=0;c<cands.length;c++){
+        var cd=cands[c];
+        if(fits(cd.x,cd.y,tw,th)){
+          placed.push({x:cd.x,y:cd.y,w:tw,h:th});
+          inner += '<text x="'+cd.x+'" y="'+(cd.y+9)+'" font-size="9.5" fill="currentColor" opacity=".82">'+esc(label)+'</text>';
+          break;
+        }
+      }
+    });
+    document.getElementById("scatterChart").innerHTML = svg(w,h,inner);
+  }
+
+  function drawRadar(){
+    var ids = ["dbos","temporal","hatchet","restate"];
+    var w=440,h=360,cx=220,cy=176,R=118;
+    var inner="";
+    for(var g=1;g<=5;g++){
+      var pts=[];
+      for(var i=0;i<10;i++){
+        var a=-Math.PI/2 + i*2*Math.PI/10;
+        pts.push((cx+Math.cos(a)*R*(g/5)).toFixed(1)+","+(cy+Math.sin(a)*R*(g/5)).toFixed(1));
+      }
+      inner += '<polygon points="'+pts.join(" ")+'" fill="none" stroke="currentColor" opacity=".12"/>';
+    }
+    for(var i=0;i<10;i++){
+      var a=-Math.PI/2 + i*2*Math.PI/10;
+      inner += '<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+Math.cos(a)*R)+'" y2="'+(cy+Math.sin(a)*R)+'" stroke="currentColor" opacity=".1"/>';
+      var lx=cx+Math.cos(a)*(R+18), ly=cy+Math.sin(a)*(R+18);
+      var anchor = Math.abs(Math.cos(a))<0.25 ? "middle" : (Math.cos(a)>0 ? "start" : "end");
+      inner += '<text x="'+lx+'" y="'+(ly+3)+'" text-anchor="'+anchor+'" font-size="9.5" fill="currentColor" opacity=".65">'+CRIT[i]+'</text>';
+    }
+    ids.forEach(function(id){
+      var d = DATA.filter(function(x){return x.id===id;})[0];
+      var pts=[];
+      for(var i=0;i<10;i++){
+        var a=-Math.PI/2 + i*2*Math.PI/10;
+        pts.push((cx+Math.cos(a)*R*(d.s[i]/5)).toFixed(1)+","+(cy+Math.sin(a)*R*(d.s[i]/5)).toFixed(1));
+      }
+      inner += '<polygon points="'+pts.join(" ")+'" fill="'+COLOR[id]+'" fill-opacity=".09" stroke="'+COLOR[id]+'" stroke-width="1.8"/>';
+    });
+    document.getElementById("radarChart").innerHTML = svg(w,h,inner);
+  }
+
+  function drawBump(){
+    var profiles = [
+      {n:"Base",w:[22,16,10,10,10,7,4,7,8,6]},
+      {n:"Stability",w:[30,16,8,6,8,10,3,8,7,4]},
+      {n:"Small team",w:[18,14,6,14,12,5,3,5,5,18]},
+      {n:"Speed",w:[12,10,8,25,15,5,8,5,7,5]},
+      {n:"License",w:[18,14,10,8,8,5,3,7,20,7]}
+    ];
+    var w=600,h=360,L=74,R=522,T=26,B=300;
+    var inner="";
+    for(var p=0;p<profiles.length;p++){
+      var x=L+p*((R-L)/(profiles.length-1));
+      inner += '<line x1="'+x+'" y1="'+T+'" x2="'+x+'" y2="'+B+'" stroke="currentColor" opacity=".1"/>';
+      inner += '<text x="'+x+'" y="'+(B+18)+'" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".65">'+profiles[p].n+'</text>';
+    }
+    for(var rk=1;rk<=10;rk++){
+      var y=T+(rk-1)*((B-T)/9);
+      inner += '<text x="'+(L-12)+'" y="'+(y+3)+'" text-anchor="end" font-size="9" fill="currentColor" opacity=".5">'+rk+'</text>';
+    }
+    var ranksBy = {};
+    var order = [];
+    profiles.forEach(function(pr,pi){
+      DATA.forEach(function(d){
+        var t=0, sw=0;
+        for(var i=0;i<10;i++){t+=d.s[i]*pr.w[i];sw+=pr.w[i];}
+        d._t=(t/sw)*20;
+      });
+      var sorted = DATA.slice().sort(function(a,b){return b._t-a._t;});
+      sorted.forEach(function(d,ix){
+        if(!ranksBy[d.id]){ranksBy[d.id]=[];order.push(d.id);}
+        ranksBy[d.id].push(ix+1);
+      });
+    });
+    var top4 = ["dbos","temporal","hatchet","restate"];
+    order.forEach(function(id){
+      var isTop = top4.indexOf(id)>=0;
+      var col = isTop ? COLOR[id] : COLOR.other;
+      var pts = ranksBy[id].map(function(rk,pi){
+        return (L+pi*((R-L)/4))+","+(T+(rk-1)*((B-T)/9));
+      }).join(" ");
+      inner += '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="'+(isTop?2.2:1)+'" opacity="'+(isTop?0.95:0.3)+'"/>';
+      ranksBy[id].forEach(function(rk,pi){
+        var cx=L+pi*((R-L)/4), cy=T+(rk-1)*((B-T)/9);
+        inner += '<circle cx="'+cx+'" cy="'+cy+'" r="'+(isTop?3.4:2)+'" fill="'+col+'" opacity="'+(isTop?1:0.4)+'"><title>'+esc(DATA.filter(function(d){return d.id===id;})[0].name)+' — rank '+rk+' under '+profiles[pi].n+'</title></circle>';
+      });
+      if(isTop){
+        var d0=DATA.filter(function(d){return d.id===id;})[0];
+        var y2=T+(ranksBy[id][4]-1)*((B-T)/9);
+        inner += '<text x="'+(R+8)+'" y="'+(y2+3)+'" font-size="9.5" fill="'+col+'">'+esc(d0.short)+'</text>';
+      }
+    });
+    document.getElementById("bumpChart").innerHTML = svg(w,h,inner);
+    var legend = top4.map(function(id){
+      var d=DATA.filter(function(x){return x.id===id;})[0];
+      return '<span><i style="background:'+COLOR[id]+'"></i>'+esc(d.short)+'</span>';
+    }).join("")+'<span><i style="background:'+COLOR.other+';opacity:.45"></i>Other six</span>';
+    document.getElementById("bumpLegend").innerHTML = legend;
+  }
+
+  function drawAll(){drawBar();drawScatter();drawRadar();drawBump();}
+
+  // sliders
+  var sliderEls = [].slice.call(document.querySelectorAll('#sliders input[type="range"]'));
+  sliderEls.forEach(function(el){
+    el.addEventListener("input", function(){
+      weights[+el.dataset.w] = +el.value;
+      var out = document.querySelector('output[for="'+el.id+'"]');
+      if(out) out.textContent = el.value;
+      renderTable(); drawAll();
+    });
+  });
+  document.getElementById("resetw").addEventListener("click", function(){
+    weights = BASE.slice();
+    sliderEls.forEach(function(el){
+      var i=+el.dataset.w; el.value = weights[i];
+      var out = document.querySelector('output[for="'+el.id+'"]');
+      if(out) out.textContent = weights[i];
+    });
+    renderTable(); drawAll();
+  });
+
+  // filters
+  document.getElementById("q").addEventListener("input", function(e){
+    q = e.target.value.trim(); renderTable();
+  });
+  [].slice.call(document.querySelectorAll('.chip[data-v]')).forEach(function(b){
+    b.addEventListener("click", function(){
+      fv = b.dataset.v;
+      [].slice.call(document.querySelectorAll('.chip[data-v]')).forEach(function(x){
+        x.setAttribute("aria-pressed", x===b ? "true" : "false");
+      });
+      renderTable();
+    });
+  });
+
+  // sorting
+  [].slice.call(document.querySelectorAll('#scoreTable th[data-sort]')).forEach(function(th){
+    th.style.cursor = "pointer";
+    th.setAttribute("tabindex","0");
+    th.setAttribute("role","button");
+    function doSort(){
+      var k = th.dataset.sort;
+      if(sortKey===k) sortDir *= -1;
+      else sortDir = (k==="name") ? 1 : -1;
+      sortKey = k;
+      renderTable();
+    }
+    th.addEventListener("click", doSort);
+    th.addEventListener("keydown", function(e){
+      if(e.key==="Enter" || e.key===" "){ e.preventDefault(); doSort(); }
+    });
+  });
+
+  // theme
+  var root = document.documentElement;
+  var saved = null;
+  try{saved = localStorage.getItem("dw-theme");}catch(e){}
+  var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  var theme = saved || (prefersDark ? "dark" : "light");
+  root.setAttribute("data-theme", theme);
+  var tb = document.getElementById("theme");
+  function syncTheme(){tb.textContent = root.getAttribute("data-theme")==="dark" ? "Light" : "Dark";}
+  syncTheme();
+  tb.addEventListener("click", function(){
+    var next = root.getAttribute("data-theme")==="dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try{localStorage.setItem("dw-theme", next);}catch(e){}
+    syncTheme();
+  });
+
+  // view mode
+  var viewBtn = document.getElementById("view");
+  var bodyEl = document.body;
+  function applyView(simple){
+    bodyEl.classList.toggle("simple", simple);
+    viewBtn.textContent = simple ? "Full detail" : "Simple view";
+    viewBtn.setAttribute("aria-pressed", simple ? "true" : "false");
+  }
+  var savedView = null;
+  try{savedView = localStorage.getItem("dw-view");}catch(e){}
+  applyView(savedView ? savedView === "simple" : true);
+  viewBtn.addEventListener("click", function(){
+    var next = !bodyEl.classList.contains("simple");
+    applyView(next);
+    try{localStorage.setItem("dw-view", next ? "simple" : "full");}catch(e){}
+  });
+
+  // print
+  document.getElementById("printbtn").addEventListener("click", function(){window.print();});
+
+  // mobile nav
+  var sidebar = document.getElementById("sidebar");
+  var navbtn = document.getElementById("navbtn");
+  var backdrop = document.getElementById("backdrop");
+  function closeNav(){sidebar.classList.remove("open");backdrop.classList.remove("show");navbtn.setAttribute("aria-expanded","false");}
+  navbtn.addEventListener("click", function(){
+    var open = sidebar.classList.toggle("open");
+    backdrop.classList.toggle("show", open);
+    navbtn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  backdrop.addEventListener("click", closeNav);
+  [].slice.call(document.querySelectorAll('#toc a')).forEach(function(a){
+    a.addEventListener("click", function(){ if(window.innerWidth<=1080) closeNav(); });
+  });
+  window.addEventListener("keydown", function(e){ if(e.key==="Escape") closeNav(); });
+
+  // scrollspy + progress
+  var links = [].slice.call(document.querySelectorAll('#toc a'));
+  var secs = links.map(function(a){return document.querySelector(a.getAttribute("href"));});
+  var progress = document.getElementById("progress");
+  function onScroll(){
+    var y = window.scrollY || document.documentElement.scrollTop;
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (h>0 ? Math.min(100,(y/h)*100) : 0) + "%";
+    var active = 0;
+    for(var i=0;i<secs.length;i++){
+      if(secs[i] && secs[i].getBoundingClientRect().top <= 140) active = i;
+    }
+    links.forEach(function(a,i){a.classList.toggle("active", i===active);});
+  }
+  window.addEventListener("scroll", onScroll, {passive:true});
+  onScroll();
+
+  // copy buttons
+  [].slice.call(document.querySelectorAll("pre .copy")).forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var pre = btn.closest("pre");
+      var code = pre ? pre.querySelector("code") : null;
+      if(!code) return;
+      var text = code.innerText;
+      function done(){btn.textContent="Copied";setTimeout(function(){btn.textContent="Copy";},1400);}
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, function(){fallback();});
+      } else { fallback(); }
+      function fallback(){
+        var ta=document.createElement("textarea");ta.value=text;ta.setAttribute("readonly","");
+        ta.style.position="absolute";ta.style.left="-9999px";document.body.appendChild(ta);ta.select();
+        try{document.execCommand("copy");done();}catch(e){}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  // init
+  renderTable();
+  drawAll();
+  window.addEventListener("resize", function(){ /* charts scale via viewBox */ });
+})();
+</script>
+</body>
+</html>
