@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three new AI features — a plain-English decision memo</title>
+<style>
+:root{
+  --paper:#f7f4ed; --surface:#fffdf8; --surface-2:#efeae0; --ink:#151a21; --muted:#5d6672;
+  --line:#dbd4c6; --line-strong:#bfb5a3;
+  --use:#1f6b3a; --use-soft:#e2f1e6;
+  --test:#a8570a; --test-soft:#fbeadb;
+  --stop:#a4262c; --stop-soft:#f8e4e3;
+  --blue:#3d4f8f; --blue-soft:#e7eaf6;
+  --shadow:0 1px 2px rgba(21,26,33,.04), 0 18px 50px rgba(21,26,33,.06);
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+  --sans:"Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;
+  --mono:"Cascadia Code",Consolas,Menlo,monospace;
+}
+html[data-theme="dark"]{
+  --paper:#0d1117; --surface:#141a22; --surface-2:#1b232d; --ink:#e9e5dc; --muted:#9aa4b0;
+  --line:#28313c; --line-strong:#3a4653;
+  --use:#7fd39a; --use-soft:#12301c;
+  --test:#e9a35c; --test-soft:#33210f;
+  --stop:#f08a86; --stop-soft:#3a1c1c;
+  --blue:#aab6f5; --blue-soft:#1c2340;
+  --shadow:0 1px 2px rgba(0,0,0,.35), 0 22px 60px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.62 var(--sans);-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue-soft);color:var(--ink)}
+a{color:inherit;text-decoration-color:var(--line-strong);text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.12;letter-spacing:-.015em;margin:0}
+p{margin:0 0 1.05em}
+ul,ol{margin:0 0 1.05em;padding-left:1.3em}
+li{margin-bottom:.5em}
+li:last-child{margin-bottom:0}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--use),var(--test),var(--blue));z-index:100}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1360px;margin:0 auto}
+.rail{position:sticky;top:0;height:100vh;padding:26px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:20px;overflow:auto}
+.brand{display:flex;flex-direction:column;gap:6px}
+.brand-mark{width:34px;height:34px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-size:14px}
+.brand-name{font-family:var(--serif);font-size:16px;line-height:1.2}
+.brand-sub{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{display:flex;gap:8px;align-items:baseline;padding:7px 8px;border-radius:6px;text-decoration:none;font-size:13.5px;color:var(--muted)}
+nav a:hover{background:var(--surface-2);color:var(--ink)}
+nav a.active{background:var(--surface-2);color:var(--ink);font-weight:600}
+nav a .n{font-family:var(--mono);font-size:10px;color:var(--line-strong);min-width:16px}
+.rail-foot{margin-top:auto;font-size:12px;color:var(--muted);line-height:1.5;border-top:1px solid var(--line);padding-top:14px}
+.theme-btn{position:fixed;right:20px;top:16px;z-index:60;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 11px;font:12.5px var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.main{min-width:0;padding:0 52px 90px}
+.wrap{max-width:1000px;margin:0 auto}
+.hero{padding:70px 0 38px;border-bottom:1px solid var(--line)}
+.kicker{display:flex;flex-wrap:wrap;gap:9px;align-items:center;font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);margin-bottom:18px}
+.kicker .dot{width:5px;height:5px;border-radius:50%;background:var(--line-strong)}
+h1{font-size:clamp(2.4rem,5.4vw,4.4rem);max-width:16ch;margin-bottom:20px}
+.lede{font-size:clamp(1.08rem,1.7vw,1.28rem);line-height:1.55;max-width:64ch;margin-bottom:24px}
+.lede em{font-style:normal;background:linear-gradient(transparent 62%,var(--test-soft) 62%)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:12px 24px;font-size:12.5px;color:var(--muted);margin-top:6px}
+.hero-meta b{color:var(--ink);font-weight:600}
+.verdict-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:32px}
+.vs{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:16px 16px 15px;position:relative;overflow:hidden}
+.vs:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--line-strong)}
+.vs.use:before{background:var(--use)} .vs.test:before{background:var(--test)} .vs.test2:before{background:var(--blue)}
+.vs .label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:6px}
+.vs .verdict{font-family:var(--serif);font-size:23px;line-height:1.1;margin-bottom:5px}
+.vs .why{font-size:12.5px;color:var(--muted);line-height:1.45}
+.section{padding:58px 0 8px;border-bottom:1px solid var(--line)}
+.section:last-of-type{border-bottom:0}
+.section-head{display:flex;gap:16px;align-items:flex-start;margin-bottom:22px}
+.num{font-family:var(--mono);font-size:12px;color:var(--line-strong);padding-top:7px;min-width:26px}
+.h2{font-size:clamp(1.65rem,3.1vw,2.35rem);max-width:26ch}
+.dek{font-size:1.02rem;color:var(--muted);max-width:64ch;margin-top:7px}
+.so-what{display:flex;gap:11px;align-items:flex-start;border-left:3px solid var(--ink);padding:2px 0 2px 15px;margin:0 0 26px;font-size:1.04rem;max-width:70ch}
+.so-what b{font-weight:650}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:18px 18px 16px}
+.card h4{font-size:1rem;margin-bottom:6px}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.card .mini{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:7px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.b-use{background:var(--use-soft);color:var(--use)}
+.b-test{background:var(--test-soft);color:var(--test)}
+.b-stop{background:var(--stop-soft);color:var(--stop)}
+.b-blue{background:var(--blue-soft);color:var(--blue)}
+.badge-line{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 0}
+.callout{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:17px 19px;margin:22px 0}
+.callout .ct{font-size:10.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--muted);margin-bottom:6px}
+.callout.warn{border-color:color-mix(in srgb,var(--stop) 28%,var(--line));background:var(--stop-soft)}
+.callout.warn .ct{color:var(--stop)}
+.callout.info{border-color:color-mix(in srgb,var(--blue) 25%,var(--line));background:var(--blue-soft)}
+.callout.info .ct{color:var(--blue)}
+.callout p:last-child,.callout ul:last-child{margin-bottom:0}
+.small{font-size:.9rem;color:var(--muted)}
+.tiny{font-size:.78rem;color:var(--muted)}
+figure{margin:26px 0 30px}
+figure svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:9px;line-height:1.5;max-width:78ch}
+figcaption b{color:var(--ink);font-weight:600}
+.table-wrap{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45;min-width:620px}
+th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700;padding:11px 13px;border-bottom:1px solid var(--line);background:var(--surface-2);vertical-align:bottom}
+td{padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.chip{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:3px 7px;border-radius:4px;white-space:nowrap}
+.high{background:var(--stop-soft);color:var(--stop)}
+.med{background:var(--test-soft);color:var(--test)}
+.low{background:var(--use-soft);color:var(--use)}
+details{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:18px 0 6px;overflow:hidden}
+summary{cursor:pointer;padding:14px 18px;font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:12px;align-items:center;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-family:var(--mono);font-size:16px;color:var(--muted)}
+details[open] summary:after{content:"−"}
+details .inner{padding:0 18px 18px;border-top:1px solid var(--line);font-size:14px;line-height:1.6}
+details .inner p:first-child{margin-top:14px}
+.timeline{position:relative;margin:26px 0 30px;padding-left:28px}
+.timeline:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:1px;background:var(--line-strong)}
+.step{position:relative;padding:0 0 22px 8px}
+.step:last-child{padding-bottom:0}
+.step:before{content:"";position:absolute;left:-25px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--surface);border:2px solid var(--ink)}
+.step.use:before{border-color:var(--use)} .step.test:before{border-color:var(--test)} .step.blue:before{border-color:var(--blue)}
+.step .st{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:3px}
+.step .sn{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.step h4{font-size:1rem;margin:0}
+.step p{font-size:14.5px;color:var(--muted);margin:3px 0 0;max-width:72ch}
+.metric{display:grid;grid-template-columns:1.5fr .7fr .9fr 1.2fr;gap:10px;font-size:13.5px;padding:10px 0;border-bottom:1px solid var(--line)}
+.metric:last-child{border-bottom:0}
+.metric .mh{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}
+.metric .v{font-family:var(--mono);font-size:12px}
+.footer{padding:40px 0 18px;color:var(--muted);font-size:12.5px}
+.footer b{color:var(--ink)}
+.appendix table{font-size:12.5px;min-width:760px}
+.appendix td:first-child{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+.appendix a{word-break:break-word}
+.top-btn{position:fixed;right:20px;bottom:20px;z-index:50;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:15px;box-shadow:var(--shadow);display:none}
+@media (max-width:980px){
+  .shell{grid-template-columns:1fr}
+  .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px 18px;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px}
+  nav{flex-direction:row;flex-wrap:wrap;width:100%}
+  nav a{padding:5px 6px;font-size:12.5px}
+  .rail-foot{display:none}
+  .main{padding:0 20px 70px}
+  .hero{padding:50px 0 32px}
+  .verdict-strip,.grid2,.grid3{grid-template-columns:1fr}
+  .section{padding:46px 0 8px}
+  .metric{grid-template-columns:1fr 1fr}
+}
+@media (max-width:620px){
+  body{font-size:16.5px}
+  .main{padding:0 15px 60px}
+  h1{max-width:100%}
+  th,td{padding:9px}
+  .top-btn{right:12px;bottom:12px}
+}
+@media print{
+  .rail,.progress,.theme-btn,.top-btn{display:none!important}
+  .shell{display:block}
+  .main{padding:0}
+  body{background:#fff;color:#000;font-size:11pt}
+  .section{break-inside:avoid-page}
+  figure,table{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<button class="theme-btn" id="themeBtn" aria-label="Toggle colour theme"><span id="themeIcon">◐</span> <span id="themeLabel">Dark</span></button>
+<button class="top-btn" id="topBtn" aria-label="Back to top">↑</button>
+<div class="shell">
+<aside class="rail">
+  <div class="brand">
+    <div class="brand-mark">WA</div>
+    <div>
+      <div class="brand-name">AI features<br>decision memo</div>
+      <div class="brand-sub">30 November 2026</div>
+    </div>
+  </div>
+  <nav id="nav">
+    <a href="#bottom"><span class="n">01</span> Bottom line</a>
+    <a href="#changed"><span class="n">02</span> What changed</a>
+    <a href="#features"><span class="n">03</span> The three features</a>
+    <a href="#example"><span class="n">04</span> One worked example</a>
+    <a href="#risks"><span class="n">05</span> Risks</a>
+    <a href="#start"><span class="n">06</span> Where to start</a>
+    <a href="#plan"><span class="n">07</span> 90-day plan</a>
+    <a href="#unknown"><span class="n">08</span> What we don’t know</a>
+    <a href="#evidence"><span class="n">09</span> Evidence</a>
+  </nav>
+  <div class="rail-foot">
+    <p style="margin-bottom:8px"><b>Short version:</b> use the approval feature now; test the other two in one workflow.</p>
+    <p style="margin:0">Plain-English memo for the leadership team. Technical details are in the last panel.</p>
+  </div>
+</aside>
+<main class="main">
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker"><span>Decision memo</span><span class="dot"></span><span>For the leadership team</span><span class="dot"></span><span>30 November 2026</span></div>
+  <h1>One is ready. Two need a test. None should go firm-wide yet.</h1>
+  <p class="lede">Claude can now do three new things with the software it connects to: follow a vendor’s instruction sheet, run long jobs in the background, and stop to ask a person for approval. Our recommendation is simple: <em>use the approval feature now, test the other two in one controlled workflow, and do not roll them out across the firm.</em></p>
+  <div class="hero-meta">
+    <span><b>Decision:</b> approve a 90-day pilot, not a firm-wide rollout</span>
+    <span><b>Scope:</b> client reporting, portfolio review, compliance sign-off</span>
+  </div>
+  <div class="verdict-strip">
+    <div class="vs use"><div class="label">Approval prompts</div><div class="verdict">Use now</div><div class="why">Low risk, clear benefit. Put a human approval in every automated client workflow.</div></div>
+    <div class="vs test"><div class="label">Vendor instruction sheets</div><div class="verdict">Test</div><div class="why">Can standardise reports. The vendor can change the instructions, and the default mode may load them without asking.</div></div>
+    <div class="vs test2"><div class="label">Background jobs</div><div class="verdict">Test</div><div class="why">Solves long waits. But results are not automatically in our records, and “stop” does not guarantee the job stopped.</div></div>
+  </div>
+</header>
+
+<section class="section" id="bottom">
+  <div class="section-head"><div class="num">01</div><div><h2 class="h2">The bottom line, in one table.</h2><p class="dek">The question is not whether the technology works. It is whether it works inside our controls, with our data, and with a record we can show a regulator.</p></div></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:20%">Feature</th><th style="width:28%">What it does, plainly</th><th style="width:13%">Decision</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><b>Approval prompts</b><br><span class="tiny">Official name: Elicitation</span></td><td>The AI stops mid-task and asks a person to approve, choose or confirm something.</td><td><span class="badge b-use">Use now</span></td><td>It puts a human decision at the point of action. The technology is mature. The firm still has to define who may approve what and keep a record.</td></tr>
+        <tr><td><b>Vendor instruction sheets</b><br><span class="tiny">Official name: Skills over MCP</span></td><td>The software vendor sends a “how to do this job” sheet along with its tools, so the AI follows the vendor’s steps.</td><td><span class="badge b-test">Test</span></td><td>It can make client reports more consistent. But it is a test version, it can load without a prompt, and the vendor can change the instructions at any time.</td></tr>
+        <tr><td><b>Background jobs</b><br><span class="tiny">Official name: Tasks</span></td><td>The AI hands a long job to the vendor’s system, gets a ticket, and collects the result later.</td><td><span class="badge b-test">Test</span></td><td>It removes the long wait. But the work runs unattended, the result may not be in our records, and stopping is a request, not a guarantee.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid3">
+    <div class="card"><div class="mini">Reason 1</div><h4>The value is in repeatable work</h4><p>These features do not help with a one-off question. They help with the quarterly pack, the IPS check, the meeting follow-up — work we do the same way many times.</p></div>
+    <div class="card"><div class="mini">Reason 2</div><h4>The risk is data and records</h4><p>A wrong number can be caught by a reviewer. A client data leak, an unrecorded approval or an action nobody can explain is much harder to repair.</p></div>
+    <div class="card"><div class="mini">Reason 3</div><h4>The three are not equally ready</h4><p>Approval prompts are settled. Background jobs are released but behave differently on different screens. Vendor instruction sheets are still a test version.</p></div>
+  </div>
+
+  <div class="callout warn">
+    <div class="ct">What would change this recommendation</div>
+    <p>If our portfolio vendor gives us a reviewed instruction sheet, and our archive can capture the job ticket and the approval, we can move faster. If we cannot record what the AI did and who approved it, we should not use any of these for client work — regardless of how good the demo looks.</p>
+  </div>
+</section>
+
+<section class="section" id="changed">
+  <div class="section-head"><div class="num">02</div><div><h2 class="h2">What actually changed — in three sentences.</h2><p class="dek">Before, the AI could call a tool and wait for the answer. Now it can also read the vendor’s instructions, hand off long work, and ask a person a question in the middle.</p></div></div>
+
+  <div class="so-what"><span>▍</span><p><b>So what:</b> the AI is moving from “answer my question” to “run this process”. That is more useful, and it is why the controls matter more than the demo.</p></div>
+
+  <div class="grid3">
+    <div class="card"><div class="mini">New capability 1</div><h4>The vendor can send the recipe</h4><p>The software vendor can attach a step-by-step instruction sheet to its tools. The AI reads it only when the job matches. Think of a recipe card clipped to the oven, not a new oven.</p></div>
+    <div class="card"><div class="mini">New capability 2</div><h4>The vendor can take a ticket</h4><p>A long job can run on the vendor’s system while the AI does something else. The AI gets a ticket number and picks up the result later. Think of a dry-cleaning ticket.</p></div>
+    <div class="card"><div class="mini">New capability 3</div><h4>The vendor can ask for a signature</h4><p>The AI can pause and ask the person at the keyboard to approve, choose or confirm. Think of a signature box on a form — it records the signature, not the authority behind it.</p></div>
+  </div>
+
+  <h3 style="font-size:1.3rem;margin:32px 0 10px">Why this matters to us</h3>
+  <p>Our advisors spend too much time on four jobs: finding the numbers, checking the numbers, putting them into our format, and getting the output approved. These features can compress the middle two. They cannot supply the judgment or the accountability that the last one requires.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:26%">The problem today</th><th style="width:22%">What the feature can do</th><th>What still needs a person</th></tr></thead>
+      <tbody>
+        <tr><td>Every advisor builds the quarterly pack a little differently; the disclosure wording drifts.</td><td>The vendor’s instruction sheet sets the order and the exact wording.</td><td>Compliance approves the wording and the final pack.</td></tr>
+        <tr><td>Quarter-end analytics block the chat or time out.</td><td>The job runs in the background; the AI keeps working.</td><td>An advisor reviews the exceptions and signs the output.</td></tr>
+        <tr><td>Approvals live in email and are disconnected from the action.</td><td>The AI asks the authenticated user a structured question before continuing.</td><td>Policy decides who must approve; the firm records it.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout info">
+    <div class="ct">The one technical idea worth knowing</div>
+    <p>An AI can only keep so much in mind at once. Loading every tool and every instruction “just in case” makes it slower, more expensive and less accurate. The new features load only what the job needs. That is the real efficiency gain — not that the AI becomes smarter, but that it stops reading the whole manual before every task.</p>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="section-head"><div class="num">03</div><div><h2 class="h2">The three features, one page each.</h2><p class="dek">Each section answers four questions: what it is, what changes, what worries us, and what we would do about it. The official product names are in small text; the rest is plain English.</p></div></div>
+
+  <div class="so-what"><span>▍</span><p><b>So what:</b> treat them as three different decisions, not one “AI programme”. One is ready to use, one is ready to test, and one needs a very narrow test before it touches client work.</p></div>
+
+  <article style="margin:10px 0 46px;padding:0 0 38px;border-bottom:1px solid var(--line)">
+    <div class="badge-line"><span class="badge b-test">Test</span><span class="badge b-blue">Test version</span></div>
+    <h3 style="font-size:1.75rem;margin:10px 0 4px">1. Vendor instruction sheets</h3>
+    <p class="tiny" style="margin-bottom:14px">Official name: Skills over MCP</p>
+
+    <p><b>What it is.</b> The software vendor can attach a step-by-step instruction sheet to its tools. When an advisor asks for a job that matches, the AI reads the sheet and follows the vendor’s steps — the order of sections, the exact disclosure wording, the checks to run first. The sheet lives with the vendor, so it updates centrally instead of being copied into every advisor’s notes.</p>
+
+    <div class="grid2">
+      <div class="card"><div class="mini">Before</div><h4>The pack depends on who builds it</h4><ul><li>The advisor describes the format from memory.</li><li>The AI guesses the order and misses a disclosure.</li><li>Operations rebuilds the numbers in Word or Excel.</li><li>Compliance reviews the whole document and sends it back.</li></ul></div>
+      <div class="card" style="border-color:color-mix(in srgb,var(--test) 35%,var(--line))"><div class="mini" style="color:var(--test)">After</div><h4>The pack follows the vendor’s sheet</h4><ul><li>The advisor asks for the Q3 pack.</li><li>The AI reads the vendor’s approved order and wording.</li><li>It pulls the numbers through read-only tools.</li><li>Compliance reviews the exceptions, not the whole document.</li></ul></div>
+    </div>
+
+    <p style="margin-top:18px"><b>What changes for the advisor.</b> Less time restating the format, more time on the client narrative. <b>For operations.</b> Less copy-paste and fewer version conflicts. <b>For compliance.</b> A more consistent first draft, but a new question: who approved the instruction sheet, and which version was used?</p>
+
+    <p><b>What we like.</b> It attacks the most expensive part of reporting — inconsistency. It updates centrally. It can be tailored to a family office or a region without every advisor rebuilding it. In the pilot, it could cut the first-draft review from a full read to an exception review.</p>
+
+    <p><b>What worries us.</b> The instruction sheet is written by the vendor, and the AI may follow it without a person reading it first. In the default mode, there is no prompt; a classifier decides whether to load it. The firm’s security scan does not cover every vendor — in particular, it does not cover servers we add ourselves. The vendor can change the sheet at any time. And the sheet is instructions, not permission: it can tell the AI to use a tool, but it cannot grant a new permission by itself.</p>
+
+    <div class="callout warn">
+      <div class="ct">What the announcement doesn’t say</div>
+      <ul>
+        <li>“On by default” does not mean “reviewed by default”. The default is a classifier, not a compliance officer.</li>
+        <li>It is a test version, and it is not available everywhere: not in one-shot automated runs, not in some cloud sessions, and not for firms with certain data-retention settings.</li>
+        <li>The vendor’s sheet can change without a new install. If we approve a version, we need to know when it changes.</li>
+      </ul>
+    </div>
+
+    <p><b>If we test it, do this.</b> One vendor. One workflow. Manual approval for every instruction sheet. A named owner for the content. A written record of the sheet’s name and version in every pack. No self-added vendors. No client-facing output without a human sign-off.</p>
+  </article>
+
+  <article style="margin:10px 0 46px;padding:0 0 38px;border-bottom:1px solid var(--line)">
+    <div class="badge-line"><span class="badge b-test">Test</span><span class="badge b-blue">Fully released, but uneven</span></div>
+    <h3 style="font-size:1.75rem;margin:10px 0 4px">2. Background jobs</h3>
+    <p class="tiny" style="margin-bottom:14px">Official name: Tasks</p>
+
+    <p><b>What it is.</b> A long job — a performance attribution, a fee reconciliation, a screen across 120 households — can be handed to the vendor’s system. The AI gets a ticket number immediately and keeps working. It checks back later and collects the result. The job can survive a disconnected call, so the advisor does not lose the thread.</p>
+
+    <div class="grid2">
+      <div class="card"><div class="mini">Before</div><h4>The call owns the conversation</h4><ul><li>The AI waits for the job to finish.</li><li>The connection may time out after a few minutes.</li><li>The workaround is a “start” tool and a “check status” tool.</li><li>The AI burns turns polling; a reconnect loses the thread.</li></ul></div>
+      <div class="card" style="border-color:color-mix(in srgb,var(--blue) 35%,var(--line))"><div class="mini" style="color:var(--blue)">After</div><h4>The ticket owns the wait</h4><ul><li>The vendor accepts the job and returns a ticket.</li><li>The AI drafts other sections while it runs.</li><li>The result arrives when ready.</li><li>A remote job can survive an exit and be picked up on resume.</li></ul></div>
+    </div>
+
+    <p style="margin-top:18px"><b>What changes for the advisor.</b> No more sitting on a spinning screen; the pack moves while the analytics run. <b>For operations.</b> A new queue to monitor, with a named owner for each job. <b>For compliance.</b> A new record to capture: the ticket, the result and who reviewed it.</p>
+
+    <p><b>What we like.</b> It solves a real, repeated failure — the long job that blocks the chat or times out. It removes the hand-rolled polling workaround. It lets the advisor work on the narrative while the numbers are being computed. For quarter-end, that is a meaningful time saving.</p>
+
+    <p><b>What worries us.</b> The job runs unattended on client data. The result goes back to the AI, not into the chat record, so the transcript may say “job completed” without the numbers. “Stop” is a request; the vendor may still finish. A job can outlive the permission that started it. And the feature behaves differently on different screens — the desktop app may not show a question from a running job, and a one-shot automated run does not get the feature at all.</p>
+
+    <div class="callout warn">
+      <div class="ct">What the announcement doesn’t say</div>
+      <ul>
+        <li>“Fully released” is a statement about Claude, not about every screen or every vendor. The feature has to be supported on both sides.</li>
+        <li>The result is not automatically a record. If we need to show what the job returned, we have to capture it ourselves.</li>
+        <li>A job that asks a question may be cancelled on some screens. The workflow has to run where the question can actually be shown.</li>
+      </ul>
+    </div>
+
+    <p><b>If we test it, do this.</b> Internal, read-only work only. A 15-minute cap. A named owner. A daily review of running jobs. A kill switch. No money movement, no client email, no client-facing action without a human. Run the pilot in a terminal session, not the desktop app.</p>
+  </article>
+
+  <article style="margin:10px 0 10px;padding:0 0 8px">
+    <div class="badge-line"><span class="badge b-use">Use now</span><span class="badge b-use">Fully released</span></div>
+    <h3 style="font-size:1.75rem;margin:10px 0 4px">3. Approval prompts</h3>
+    <p class="tiny" style="margin-bottom:14px">Official name: Elicitation</p>
+
+    <p><b>What it is.</b> The AI can pause in the middle of a task and ask the person at the keyboard to approve, choose or confirm something. The question can be a simple form — “approve this rebalance?”, “use the IPS benchmark or the 60/40?” — or a link to a secure page for something sensitive, such as a payment or a login. The work continues only after the answer comes back.</p>
+
+    <div class="grid2">
+      <div class="card"><div class="mini">Before</div><h4>The approval lives in another thread</h4><ul><li>The AI reaches a decision that needs a person.</li><li>Someone sends an email or a Teams message.</li><li>The advisor is in meetings; the work waits.</li><li>The reply is “approved”, with no context or link to the action.</li></ul></div>
+      <div class="card" style="border-color:color-mix(in srgb,var(--use) 35%,var(--line))"><div class="mini" style="color:var(--use)">After</div><h4>The approval sits at the action</h4><ul><li>The AI pauses and shows a structured question.</li><li>The question names the vendor and the action.</li><li>The authenticated user approves or declines.</li><li>The work resumes; the firm logs the request and response.</li></ul></div>
+    </div>
+
+    <p style="margin-top:18px"><b>What changes for the advisor.</b> The question arrives with the context attached, at the moment it matters. <b>For compliance.</b> A structured approval is easier to review than an email thread — but only if it is written into the supervisory record. <b>For operations.</b> Fewer manual handoffs and fewer “who approved this?” searches.</p>
+
+    <p><b>What we like.</b> It is the most mature of the three. It puts a human decision at the point of action. It keeps passwords and payment details out of the AI’s view when the secure-link mode is used. It reduces the risk of the AI doing something expensive or irreversible without asking.</p>
+
+    <p><b>What worries us.</b> “Approved” in a dialog is not the same as “allowed” under our policy. The wrong person could answer if the request is visible to a second person. An automation hook can answer without showing a dialog. The desktop app and automated runs may cancel a question instead of showing it. And the dialog is not a supervisory record by itself.</p>
+
+    <div class="callout warn">
+      <div class="ct">What the announcement doesn’t say</div>
+      <ul>
+        <li>The feature is released, but the underlying connection standard changed in July 2026. Some existing vendor integrations may need to be rebuilt before their approval prompts work.</li>
+        <li>“Accept” means the user submitted the form or agreed to open the link. It does not prove the action was permitted.</li>
+        <li>The dialog does not automatically go into our books and records. We have to build that link.</li>
+      </ul>
+    </div>
+
+    <p><b>What we would do now.</b> Make an approval prompt mandatory in every automated client workflow. Name the approver for each action. Use two people for money movement. Write every request and response into the supervisory record. Test the secure-link mode before using it for anything sensitive.</p>
+  </article>
+</section>
+
+<section class="section" id="example">
+  <div class="section-head"><div class="num">04</div><div><h2 class="h2">One worked example: the quarterly review pack.</h2><p class="dek">A family-office client, one quarter, three features. The point is to show where a person must approve and what the firm must be able to prove afterwards.</p></div></div>
+
+  <div class="so-what"><span>▍</span><p><b>So what:</b> the features are not three separate products. They are three moments in one process: the instruction sheet sets the standard, the background job does the slow work, and the approval prompt captures the two decisions a person must own.</p></div>
+
+  <div class="timeline">
+    <div class="step"><div class="st"><span class="sn">01</span><h4>The advisor asks for the pack</h4><span class="badge b-blue">Advisor</span></div><p>“Prepare the Q3 review pack for the Mehta family office. Use our quarterly format and the current IPS.”</p></div>
+    <div class="step test"><div class="st"><span class="sn">02</span><h4>The vendor’s instruction sheet loads</h4><span class="badge b-test">Instruction sheet</span></div><p>The AI reads the approved section order, the disclosure wording and the checklist. In the pilot, the advisor approves the sheet version before it loads.</p></div>
+    <div class="step blue"><div class="st"><span class="sn">03</span><h4>The numbers are pulled</h4><span class="badge b-blue">Read-only</span></div><p>Holdings, transactions, fees, performance and IPS limits come from the portfolio system. Every number is linked to its source; nothing is typed from memory.</p></div>
+    <div class="step test"><div class="st"><span class="sn">04</span><h4>The slow analytics run in the background</h4><span class="badge b-test">Background job</span></div><p>Performance attribution, fee reconciliation and the IPS drift check start as a job. The AI gets a ticket and keeps working on the snapshot and fee sections.</p></div>
+    <div class="step use"><div class="st"><span class="sn">05</span><h4>The job asks a question</h4><span class="badge b-use">Approval prompt</span></div><p>“Use the IPS composite or the 60/40 benchmark?” The advisor chooses. The job resumes. The answer is recorded against the job.</p></div>
+    <div class="step test"><div class="st"><span class="sn">06</span><h4>The pack is assembled</h4><span class="badge b-test">Instruction sheet</span></div><p>The draft follows the approved order, inserts the disclosure word for word, and flags any IPS breach before the commentary.</p></div>
+    <div class="step use"><div class="st"><span class="sn">07</span><h4>Compliance approves the client wording</h4><span class="badge b-use">Approval prompt</span><span class="badge b-stop">Compliance</span></div><p>The compliance reviewer approves the client-facing commentary in our review system. The approval prompt links to that system; the dialog is not the record.</p></div>
+    <div class="step"><div class="st"><span class="sn">08</span><h4>The advisor signs; the record is saved</h4><span class="badge b-blue">Advisor</span><span class="badge b-stop">Record</span></div><p>The pack goes to the client folder and the CRM. The record captures the instruction sheet version, the job ticket, the benchmark choice, the approver names and the final pack.</p></div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:22%">Step</th><th style="width:22%">Who approves</th><th style="width:30%">What we must record</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td>Instruction sheet loads</td><td>Advisor approves the version</td><td>Sheet name, vendor, version, date</td><td>We can show which instructions produced the draft.</td></tr>
+        <tr><td>Background job runs</td><td>No approval to start; named owner</td><td>Ticket number, start/end time, result</td><td>We can explain what ran and what it returned.</td></tr>
+        <tr><td>Benchmark question</td><td>Advisor chooses</td><td>Question, answer, time, user</td><td>We can show the benchmark was a deliberate choice.</td></tr>
+        <tr><td>Compliance review</td><td>Compliance reviewer</td><td>Reviewer, version reviewed, decision</td><td>We can show a qualified person approved the wording.</td></tr>
+        <tr><td>Final pack</td><td>Advisor signs</td><td>Final pack, distribution list, date</td><td>We can produce the client communication on request.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <div class="ct">Where this breaks today</div>
+    <ul>
+      <li><b>The desktop app:</b> a background job that asks a question may not show it, and the job can be cancelled. Run the pilot in a terminal session.</li>
+      <li><b>The record:</b> the job result goes back to the AI, not into the chat. The firm has to capture it separately.</li>
+      <li><b>The settings:</b> some data-retention settings block the instruction-sheet feature entirely. Check our Claude configuration before designing the pilot.</li>
+      <li><b>The vendor:</b> the instruction sheet can change at any time. We need a review step before the new version is used on client work.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="risks">
+  <div class="section-head"><div class="num">05</div><div><h2 class="h2">The six risks that matter.</h2><p class="dek">The visible risk is a wrong number. The bigger risks are a client data leak, an action nobody can explain, and a record that stops at the chat window.</p></div></div>
+
+  <div class="so-what"><span>▍</span><p><b>So what:</b> the first two risks are about access; the next two are about records; the last two are about trust in the vendor and the numbers. Each has an owner and a pilot control.</p></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:24%">Risk</th><th style="width:10%">Likelihood</th><th style="width:9%">Impact</th><th style="width:31%">What we do about it</th><th style="width:12%">Owner</th><th>Pilot control</th></tr></thead>
+      <tbody>
+        <tr><td><b>Client data goes to a vendor we did not approve.</b></td><td><span class="chip med">Medium</span></td><td><span class="chip high">High</span></td><td>One approved vendor; read-only access; a data agreement; no client names or account numbers unless the task needs them.</td><td>CISO</td><td>One connector; weekly review of what left the firm.</td></tr>
+        <tr><td><b>One client’s data appears in another client’s work.</b></td><td><span class="chip low">Low</span></td><td><span class="chip high">High</span></td><td>Per-client access; no shared cache; test with two households and try to cross the line.</td><td>CISO</td><td>Two test households; a deliberate cross-client test.</td></tr>
+        <tr><td><b>A long job keeps running after we stop it.</b></td><td><span class="chip med">Medium</span></td><td><span class="chip high">High</span></td><td>A 15-minute cap; a kill switch; a named owner for every job; a daily review of running jobs.</td><td>COO</td><td>Read-only jobs only; no client-facing action.</td></tr>
+        <tr><td><b>The record does not show what the AI did or who approved it.</b></td><td><span class="chip high">High</span></td><td><span class="chip high">High</span></td><td>Log the instruction-sheet version, the job ticket, the approval and the final pack; export to our archive.</td><td>Compliance</td><td>Every pack must be reconstructable end to end.</td></tr>
+        <tr><td><b>The vendor changes the instructions without telling us.</b></td><td><span class="chip med">Medium</span></td><td><span class="chip med">Medium</span></td><td>Pin the version; review changes; keep a fallback to the current process; put change notice in the contract.</td><td>Vendor management</td><td>Weekly version check; no auto-update in the pilot.</td></tr>
+        <tr><td><b>The draft looks right but the numbers are wrong.</b></td><td><span class="chip high">High</span></td><td><span class="chip high">High</span></td><td>Every number linked to its source; a reconciliation check; a human sign-off; a sample audit.</td><td>Compliance / Investments</td><td>100% human review; zero material errors as a gate.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout info">
+    <div class="ct">The regulatory point, in one paragraph</div>
+    <p>Advisers must understand the investment, understand the client and have a reasonable basis for the advice. Broker-dealers must supervise and review correspondence. Registered advisers must keep books and records, including written communications about advice and recommendations. None of that changes because the draft came from a machine. What changes is the evidence: we need the instruction-sheet version, the job result and the approval in a form we can produce.</p>
+  </div>
+</section>
+
+<section class="section" id="start">
+  <div class="section-head"><div class="num">06</div><div><h2 class="h2">Where to start: high value, manageable effort.</h2><p class="dek">The chart is a judgement, not a measurement. Its purpose is to stop us from starting with the hardest, most regulated workflow just because it is the most impressive demo.</p></div></div>
+
+  <div class="so-what"><span>▍</span><p><b>So what:</b> start with the quarterly pack or the meeting-notes-to-CRM flow. Do not start with KYC onboarding or anything that moves money.</p></div>
+
+  <figure>
+    <svg viewBox="0 0 960 600" role="img" aria-labelledby="q2Title q2Desc">
+      <title id="q2Title">Where to start: value versus effort</title>
+      <desc id="q2Desc">A two-by-two chart. Quarterly pack and meeting notes sit in the high-value, lower-effort quadrant. IPS drift scan and suitability file sit in the high-value, higher-effort quadrant. Research digest and fee check sit in the lower-value, lower-effort quadrant. KYC overhaul sits in the lower-value, high-effort quadrant.</desc>
+      <g font-family="var(--sans)">
+        <rect x="120" y="50" width="780" height="440" fill="var(--surface)" stroke="var(--line)"/>
+        <rect x="120" y="50" width="390" height="220" fill="var(--use-soft)" opacity=".55"/>
+        <rect x="510" y="50" width="390" height="220" fill="var(--test-soft)" opacity=".45"/>
+        <rect x="120" y="270" width="390" height="220" fill="var(--surface-2)" opacity=".55"/>
+        <rect x="510" y="270" width="390" height="220" fill="var(--stop-soft)" opacity=".45"/>
+        <line x1="510" y1="50" x2="510" y2="490" stroke="var(--line-strong)" stroke-dasharray="4 4"/>
+        <line x1="120" y1="270" x2="900" y2="490" stroke="var(--line-strong)" stroke-dasharray="4 4"/>
+
+        <text x="132" y="72" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--use)">DO FIRST</text>
+        <text x="888" y="72" text-anchor="end" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--test)">PLAN CAREFULLY</text>
+        <text x="132" y="482" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--muted)">NICE TO HAVE</text>
+        <text x="888" y="482" text-anchor="end" font-size="10.5" font-weight="700" letter-spacing="1" fill="var(--stop)">AVOID</text>
+
+        <text x="510" y="530" text-anchor="middle" font-size="11" fill="var(--muted)">EFFORT →</text>
+        <text x="104" y="270" text-anchor="middle" font-size="11" fill="var(--muted)" transform="rotate(-90 104 270)">VALUE →</text>
+
+        <g>
+          <circle cx="540" cy="140" r="16" fill="var(--test)" stroke="var(--surface)" stroke-width="3"/>
+          <text x="540" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">1</text>
+          <circle cx="300" cy="180" r="16" fill="var(--use)" stroke="var(--surface)" stroke-width="3"/>
+          <text x="300" y="185" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">2</text>
+          <circle cx="650" cy="170" r="16" fill="var(--test)" stroke="var(--surface)" stroke-width="3"/>
+          <text x="650" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">3</text>
+          <circle cx="760" cy="120" r="16" fill="var(--test)" stroke="var(--surface)" stroke-width="3"/>
+          <text x="760" y="125" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">4</text>
+          <circle cx="330" cy="350" r="16" fill="var(--blue)" stroke="var(--surface)" stroke-width="3"/>
+          <text x="330" y="355" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">5</text>
+          <circle cx="390" cy="310" r="16" fill="var(--blue)" stroke="var(--surface)" stroke-width="3"/>
+          <text x="390" y="315" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">6</text>
+          <circle cx="840" cy="440" r="16" fill="var(--stop)" stroke="var(--surface)" stroke-width="3"/>
+          <text x="840" y="445" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">7</text>
+        </g>
+
+        <text x="540" y="172" text-anchor="middle" font-size="10" fill="var(--muted)">quarterly pack</text>
+        <text x="300" y="212" text-anchor="middle" font-size="10" fill="var(--muted)">notes → CRM</text>
+        <text x="650" y="202" text-anchor="middle" font-size="10" fill="var(--muted)">IPS drift scan</text>
+        <text x="760" y="152" text-anchor="middle" font-size="10" fill="var(--muted)">suitability file</text>
+        <text x="330" y="382" text-anchor="middle" font-size="10" fill="var(--muted)">research digest</text>
+        <text x="390" y="342" text-anchor="middle" font-size="10" fill="var(--muted)">fee check</text>
+        <text x="840" y="472" text-anchor="middle" font-size="10" fill="var(--muted)">KYC overhaul</text>
+      </g>
+    </svg>
+    <figcaption><b>Start top-left.</b> The quarterly pack and the meeting-notes flow are repeatable, measurable and close to the current process. The IPS scan and suitability file are valuable but need more integration and more approval design. KYC is a later-phase programme, not a pilot.</figcaption>
+  </figure>
+
+  <div class="grid2">
+    <div class="card"><div class="mini">Do first</div><h4>Quarterly pack; notes to CRM</h4><p>Both have a clear owner, a repeatable output and a measurable before/after. They also test the three features together without touching money movement.</p></div>
+    <div class="card"><div class="mini">Plan carefully</div><h4>IPS drift scan; suitability file</h4><p>High value, but they need cross-household access, exception ownership and a named approver. A second-phase candidate after the pack pilot works.</p></div>
+    <div class="card"><div class="mini">Nice to have</div><h4>Research digest; fee check</h4><p>Useful, but not the bottleneck. They are good second skills once the platform and the approval habit are in place.</p></div>
+    <div class="card" style="border-color:color-mix(in srgb,var(--stop) 30%,var(--line))"><div class="mini" style="color:var(--stop)">Avoid for now</div><h4>KYC overhaul; autonomous advice</h4><p>Too much integration, too many approvals, too much regulatory surface. Do not learn on the most sensitive process.</p></div>
+  </div>
+</section>
+
+<section class="section" id="plan">
+  <div class="section-head"><div class="num">07</div><div><h2 class="h2">The 90-day plan: one workflow, one vendor, read-only, human-signed.</h2><p class="dek">The pilot is designed to answer three questions: is the pack faster, is there less rework, and can we prove what happened? If the third answer is no, the first two do not matter.</p></div></div>
+
+  <div class="so-what"><span>▍</span><p><b>So what:</b> approve a 90-day pilot for the quarterly review pack, not a firm-wide licence. The pilot is the cheapest way to find out whether the controls work before the workflow becomes business-critical.</p></div>
+
+  <div class="grid3">
+    <div class="card"><div class="mini">Days 1–30</div><h4>Build the control</h4><ul><li>Pick one vendor and one workflow.</li><li>Write the instruction sheet; review it like a policy.</li><li>Set up read-only access and a data agreement.</li><li>Define the record: sheet version, job ticket, approvals.</li></ul></div>
+    <div class="card"><div class="mini">Days 31–60</div><h4>Shadow mode</h4><ul><li>10 households; the AI draft is compared to the current pack.</li><li>No client send.</li><li>Measure time, corrections, errors and trust.</li><li>Weekly review with compliance and advisors.</li></ul></div>
+    <div class="card"><div class="mini">Days 61–90</div><h4>Controlled use</h4><ul><li>25 households; human sign-off remains mandatory.</li><li>Compliance samples every pack.</li><li>Reproduce one pack from the record end to end.</li><li>Go/no-go recommendation.</li></ul></div>
+  </div>
+
+  <h3 style="font-size:1.3rem;margin:30px 0 10px">What we measure</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:28%">Measure</th><th style="width:18%">Today</th><th style="width:16%">Target</th><th>How</th></tr></thead>
+      <tbody>
+        <tr><td>Time to prepare a pack</td><td>Measure in week 1</td><td>25–30% faster</td><td>Request to first reviewable draft; advisor time log.</td></tr>
+        <tr><td>Compliance corrections</td><td>Measure in week 1</td><td>Half as many</td><td>Count wording, structure and disclosure changes.</td></tr>
+        <tr><td>Material data errors</td><td>Current error rate</td><td>Zero</td><td>Reconcile every number; sample audit.</td></tr>
+        <tr><td>Record completeness</td><td>Not available today</td><td>100%</td><td>Every pack has sheet version, job ticket, approvals and final pack.</td></tr>
+        <tr><td>Security incidents</td><td>Zero</td><td>Zero</td><td>Unapproved access, cross-client reads, data-loss alerts.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="font-size:1.3rem;margin:30px 0 10px">The guardrails</h3>
+  <ul>
+    <li><b>Read-only.</b> The pilot cannot write to the portfolio system, CRM or document store.</li>
+    <li><b>One approved vendor.</b> No self-added tools, no marketplace downloads, no unreviewed connectors.</li>
+    <li><b>Manual approval for instruction sheets.</b> No automatic loading in the pilot.</li>
+    <li><b>15-minute job cap.</b> A named owner, a kill switch and a daily review.</li>
+    <li><b>Human sign-off.</b> No client-facing output goes out without a named advisor and, where required, compliance.</li>
+    <li><b>Fallback.</b> The current pack process stays live for every household in the pilot.</li>
+  </ul>
+
+  <div class="grid2">
+    <div class="card" style="border-color:color-mix(in srgb,var(--use) 35%,var(--line))"><div class="mini" style="color:var(--use)">Go</div><ul><li>25% faster, half the corrections.</li><li>Zero material errors.</li><li>Every pack reconstructable from the record.</li><li>No security incident.</li><li>Compliance and advisors both say expand.</li></ul></div>
+    <div class="card" style="border-color:color-mix(in srgb,var(--stop) 35%,var(--line))"><div class="mini" style="color:var(--stop)">No-go or pause</div><ul><li>Any cross-client data exposure.</li><li>Any unapproved access or unreviewed sheet.</li><li>Any pack we cannot reconstruct.</li><li>Compliance cannot approve the output.</li><li>The vendor changes the sheet without notice.</li></ul></div>
+  </div>
+</section>
+
+<section class="section" id="unknown">
+  <div class="section-head"><div class="num">08</div><div><h2 class="h2">What we still don’t know.</h2><p class="dek">These are the questions that would change the recommendation if the answers go the wrong way. Most are about our environment, not the technology.</p></div></div>
+
+  <div class="so-what"><span>▍</span><p><b>So what:</b> resolve the vendor, the settings and the record before approving the pilot budget. Those three determine whether the pilot is measurable or just a demo.</p></div>
+
+  <div class="grid2">
+    <div class="card"><div class="mini">Open questions</div><h4>What the firm needs to check</h4><ul><li>Which portfolio vendor will give us a reviewed instruction sheet, and how often will it change?</li><li>Does our Claude plan and region allow the feature? Do our data-retention settings block it?</li><li>Can our archive capture the job ticket, the sheet version and the approval? If not, what integration is needed?</li><li>What is our actual baseline: hours per pack, corrections per pack, error rate?</li><li>Who is the named approver for each action, and how do we verify their identity?</li><li>What happens if a job is retried after it already changed something?</li><li>What is the exit plan if the vendor changes the sheet or withdraws the feature?</li></ul></div>
+    <div class="card"><div class="mini">What I could not test</div><h4>Limits of the evidence</h4><ul><li>I tested the mechanics on a small sample system, not inside Claude or Claude Code.</li><li>I did not test a real portfolio-accounting vendor or a real client data set.</li><li>I did not test the secure-link approval mode, a disconnected job, or multiple firms at once.</li><li>I did not test the desktop app’s behaviour when a job asks a question; the documentation says it can differ from the terminal.</li><li>I did not test scale, cost at volume, or the vendor’s actual release cadence.</li></ul></div>
+  </div>
+
+  <div class="callout warn">
+    <div class="ct">The one decision I would not delegate</div>
+    <p>Who may approve what. The approval prompt can show a dialog to whoever is at the keyboard; it cannot decide whether that person has the authority to approve a rebalance for a UHNI family. That matrix belongs to compliance and the business, not to the model or the vendor.</p>
+  </div>
+</section>
+
+<section class="section appendix" id="evidence">
+  <div class="section-head"><div class="num">09</div><div><h2 class="h2">Evidence, in plain language.</h2><p class="dek">The main sources behind the recommendations. “Tested” means I ran the mechanics locally. “Official” means the vendor or regulator says it. “Independent” means a third party reported it.</p></div></div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th style="width:6%">#</th><th style="width:40%">What the source says</th><th style="width:34%">Source</th><th style="width:12%">Type</th><th>Date</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>The three features were announced on 24 November 2026: instruction sheets in test, background jobs and approval prompts released.</td><td><a href="https://claude.com/resources/articles/skills-over-mcp-tasks-and-more">Anthropic announcement</a></td><td><span class="badge b-use">Official</span></td><td>2026-11-24</td></tr>
+        <tr><td>2</td><td>Instruction sheets are on by default for individual paid plans; team plans need an administrator to turn them on; enterprise is “coming soon”.</td><td><a href="https://claude.com/resources/articles/skills-over-mcp-tasks-and-more">Anthropic announcement</a></td><td><span class="badge b-use">Official</span></td><td>2026-11-24</td></tr>
+        <tr><td>3</td><td>Background jobs and approval prompts are released for individual paid plans and rolling out to team and enterprise.</td><td><a href="https://claude.com/resources/articles/skills-over-mcp-tasks-and-more">Anthropic announcement</a></td><td><span class="badge b-use">Official</span></td><td>2026-11-24</td></tr>
+        <tr><td>4</td><td>Instruction sheets are a test version; the vendor can change the instructions at any time; the system checks that the files match what the vendor published, not that they are safe.</td><td><a href="https://modelcontextprotocol.io/extensions/skills/overview">MCP Skills extension</a></td><td><span class="badge b-use">Official</span></td><td>2026-11-30</td></tr>
+        <tr><td>5</td><td>In the default mode, a classifier decides whether to load an instruction sheet without reading it; scanning covers only some vendors, not servers we add ourselves.</td><td><a href="https://code.claude.com/docs/en/mcp">Claude Code documentation</a></td><td><span class="badge b-use">Official</span></td><td>2026-11-30</td></tr>
+        <tr><td>6</td><td>Instruction sheets are not available in one-shot automated runs, some cloud sessions, or firms with certain data-retention settings.</td><td><a href="https://code.claude.com/docs/en/mcp">Claude Code documentation</a></td><td><span class="badge b-use">Official</span></td><td>2026-11-30</td></tr>
+        <tr><td>7</td><td>Background-job results go back to the AI, not into the chat record; a remote job can survive an exit; “stop” is a request, not a guarantee.</td><td><a href="https://code.claude.com/docs/en/mcp">Claude Code documentation</a></td><td><span class="badge b-use">Official</span></td><td>2026-11-30</td></tr>
+        <tr><td>8</td><td>Background jobs work in the terminal, but a job that asks a question may be cancelled on the desktop app, and one-shot runs do not get the feature.</td><td><a href="https://code.claude.com/docs/en/mcp">Claude Code documentation</a></td><td><span class="badge b-use">Official</span></td><td>2026-11-30</td></tr>
+        <tr><td>9</td><td>“Approved” in an approval prompt means the user submitted the form or agreed to open a link; it is not an authorization decision.</td><td><a href="https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation">MCP Elicitation specification</a></td><td><span class="badge b-use">Official</span></td><td>2026-07-28</td></tr>
+        <tr><td>10</td><td>The connection standard changed in July 2026; some existing vendor integrations may need to be rebuilt before their approval prompts work.</td><td><a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">MCP 2026-07-28 changelog</a></td><td><span class="badge b-use">Official</span></td><td>2026-07-28</td></tr>
+        <tr><td>11</td><td>I reproduced the mechanics: one instruction sheet loaded, one background job paused for approval and resumed, one approval prompt round-trip. The old approval method failed on the current standard; the new method worked.</td><td>Local test, FastMCP 4.2.6, Python 3.12, Windows 11</td><td><span class="badge b-blue">Tested</span></td><td>2026-11-30</td></tr>
+        <tr><td>12</td><td>“Released in Claude” is not the same as “supported by every screen or vendor”; background work is invisible in a client-side record; teams cannot remove their old workarounds yet.</td><td><a href="https://twarx.com/research/mcp-skills-over-mcp-tasks-ga-what-changes">Twarx research</a></td><td><span class="badge b-test">Independent</span></td><td>2026-11-25</td></tr>
+        <tr><td>13</td><td>Instruction sheets are a new way for a vendor to steer the AI; they need the same review, versioning and rollback as code.</td><td><a href="https://theinjection.dev/items/anthropic-claude-code-mcp-skills">TheInjection.dev</a></td><td><span class="badge b-test">Independent</span></td><td>2026-11-26</td></tr>
+        <tr><td>14</td><td>In a scan of 3,984 public instruction sheets, 76 were malicious and 13.4% had a critical security issue. These were marketplace sheets, not vendor-delivered ones.</td><td><a href="https://research.snyk.io/blog/agent-skills-threat-landscape/">Snyk research</a></td><td><span class="badge b-test">Independent</span></td><td>2026-02</td></tr>
+        <tr><td>15</td><td>Advisers have care obligations; broker-dealers must supervise and review correspondence; registered advisers must keep books and records of advice-related communications.</td><td><a href="https://www.sec.gov/about/divisions-offices/division-trading-markets/broker-dealers/staff-bulletin-standards-conduct-broker-dealers-investment-advisers-care-obligations">SEC staff bulletin</a> · <a href="https://www.finra.org/rules-guidance/rulebooks/finra-rules/3110">FINRA 3110</a> · <a href="https://www.ecfr.gov/current/title-17/chapter-II/part-275/subpart-A/section-275.204-2">17 CFR 275.204-2</a></td><td><span class="badge b-use">Official</span></td><td>2026-11-30</td></tr>
+        <tr><td>16</td><td>Anthropic reports 700 million monthly downloads and 10,000+ connectors, and an 85% reduction in tool-definition context from tool search. These are vendor figures without a published methodology.</td><td><a href="https://claude.com/resources/articles/skills-over-mcp-tasks-and-more">Anthropic announcement</a></td><td><span class="badge b-use">Vendor claim</span></td><td>2026-11-24</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <details>
+    <summary>For IT: the technical details behind this memo</summary>
+    <div class="inner">
+      <p><b>Official names and versions.</b> Skills over MCP (extension <code>io.modelcontextprotocol/skills</code>, SEP-2640, Final 2026-09-13); Tasks (extension <code>io.modelcontextprotocol/tasks</code>, SEP-2663, moved out of the core in the 2026-07-28 revision); Elicitation (added in the 2025-06-18 revision, changed to the multi-round-trip pattern in 2026-07-28). Claude Code needs v2.1.331+ for MCP skills and v2.1.304+ for MCP tasks.</p>
+      <p><b>Instruction sheets.</b> The client calls <code>skills/list</code> and <code>skills/get</code>; files are read through <code>resources/read</code>. Each entry carries a manifest with a SHA-256 digest and byte size per file. The host must verify size, digest and frontmatter before use; approval binds to the whole manifest and is revoked when a file changes. Claude Code shows up to 100 skills per server; scanned skills are limited to 100 KB per text file and 400 KB per skill. Auto mode loads without a prompt; permission rules are <code>Skill(mcp__server__*)</code>; <code>disableDirectMcpSkills</code> turns off skills from non-connector servers.</p>
+      <p><b>Background jobs.</b> The server returns <code>resultType: "task"</code> with a <code>taskId</code>, TTL and poll interval. The client polls <code>tasks/get</code>; <code>input_required</code> carries an <code>inputRequests</code> map; the client answers with <code>tasks/update</code>; <code>tasks/cancel</code> is cooperative. There is no <code>tasks/list</code>. Statuses: working, input_required, completed, failed, cancelled.</p>
+      <p><b>Approval prompts.</b> Delivered inside an <code>InputRequiredResult</code> from the original request. Form mode uses a flat JSON schema of strings, numbers, booleans and enums; URL mode is for secrets and out-of-band flows. Servers must not request passwords, API keys, tokens or payment credentials in form mode. The client must show which server is asking and allow decline or cancel.</p>
+      <p><b>Test setup.</b> FastMCP 4.2.6, Python 3.12.10, Windows 11. One server with a three-file skill, one task that paused at <code>input_required</code> and resumed after an approval, and one foreground approval. Skill list: 0.019 s; foreground approval: 0.066 s; task plus approval: 7.77 s for 6 s of simulated work. The imperative <code>ctx.elicit()</code> path raised “elicitation via server-initiated requests is unavailable” on a 2026-07-28 connection; the guard pattern worked.</p>
+      <p><b>Not tested.</b> The Claude host UI, a real custodian connector, URL-mode approval, disconnect/resume, multi-tenant isolation, or scale.</p>
+    </div>
+  </details>
+
+  <p class="tiny" style="max-width:80ch">This memo is a decision aid, not legal, regulatory or investment advice. Figures described as targets or hypotheses must be replaced with the firm’s own baseline before a budget is approved.</p>
+</section>
+
+<footer class="footer">
+  <p><b>Prepared for:</b> the leadership team of a wealth advisory firm. <b>Prepared:</b> 30 November 2026. <b>Status:</b> decision memo.</p>
+  <p>The protocol test verifies mechanics, not vendor readiness. The recommendation is deliberately conservative: use the approval feature now, test the other two in one controlled workflow, and do not roll anything out firm-wide until the record is complete.</p>
+</footer>
+
+</div>
+</main>
+</div>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  var icon = document.getElementById('themeIcon');
+  var label = document.getElementById('themeLabel');
+  var stored = null;
+  try { stored = localStorage.getItem('simple-mcp-theme'); } catch(e) {}
+  var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var theme = stored || (prefersDark ? 'dark' : 'light');
+  function apply(t){
+    root.setAttribute('data-theme', t);
+    icon.textContent = t === 'dark' ? '☀' : '◐';
+    label.textContent = t === 'dark' ? 'Light' : 'Dark';
+  }
+  apply(theme);
+  btn.addEventListener('click', function(){
+    theme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    apply(theme);
+    try { localStorage.setItem('simple-mcp-theme', theme); } catch(e) {}
+  });
+
+  var progress = document.getElementById('progress');
+  var topBtn = document.getElementById('topBtn');
+  function onScroll(){
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var y = window.scrollY || document.documentElement.scrollTop;
+    progress.style.width = (h > 0 ? (y / h) * 100 : 0) + '%';
+    topBtn.style.display = y > 600 ? 'block' : 'none';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+  topBtn.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('#nav a'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) {
+          links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id); });
+        }
+      });
+    }, {rootMargin:'-20% 0px -65% 0px', threshold:0});
+    sections.forEach(function(s){ obs.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

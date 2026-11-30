@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports — Deviprasad Shetty</title>
+<style>
+:root{--paper:#f7f4ed;--surface:#fffdf8;--ink:#151a21;--muted:#5d6672;--line:#dbd4c6;--accent:#3d4f8f;--accent-soft:#e7eaf6}
+html[data-theme="dark"]{--paper:#0d1117;--surface:#141a22;--ink:#e9e5dc;--muted:#9aa4b0;--line:#28313c;--accent:#aab6f5;--accent-soft:#1c2340}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:64px 24px 90px}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:16px}
+h1{font-family:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;font-size:clamp(2.4rem,6vw,3.8rem);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:0 0 14px}
+.lede{font-size:1.1rem;color:var(--muted);max-width:58ch;margin:0 0 38px}
+.list{border-top:1px solid var(--line)}
+.item{display:block;padding:20px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.item:hover .title{color:var(--accent)}
+.title{font-family:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;font-size:1.35rem;line-height:1.2;margin:0 0 5px;transition:color .15s}
+.desc{font-size:14px;color:var(--muted);margin:0;max-width:62ch}
+.meta{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:7px}
+.foot{margin-top:34px;font-size:12.5px;color:var(--muted)}
+.toggle{position:fixed;right:18px;top:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 11px;font:12.5px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+@media (max-width:620px){.wrap{padding:44px 16px 70px}}
+</style>
+</head>
+<body>
+<button class="toggle" id="toggle">◐ Dark</button>
+<div class="wrap">
+  <div class="kicker">Deviprasad Shetty · Reports</div>
+  <h1>Research and decision memos.</h1>
+  <p class="lede">Plain-English reports on technology, vendor risk and operating decisions. Each document is self-contained and opens in the browser.</p>
+
+  <div class="list">
+    <a class="item" href="mcp-update-report.html">
+      <div class="meta">30 November 2026 · Decision memo</div>
+      <h2 class="title">Three new AI features for a wealth advisory firm</h2>
+      <p class="desc">What changed with vendor instruction sheets, background jobs and approval prompts — and why one should be used now, two should be tested, and none should go firm-wide yet.</p>
+    </a>
+
+    <a class="item" href="workflow-reliability/onepage.html">
+      <div class="meta">Decision memo</div>
+      <h2 class="title">Workflow reliability</h2>
+      <p class="desc">A one-page decision note on making long-running agent workflows observable, recoverable and auditable.</p>
+    </a>
+
+    <a class="item" href="workflow-reliability/report.html">
+      <div class="meta">Evidence pack</div>
+      <h2 class="title">Workflow reliability — full report</h2>
+      <p class="desc">The detailed analysis and evidence behind the one-page decision note.</p>
+    </a>
+
+    <a class="item" href="cercano-integration-feasibility.html">
+      <div class="meta">Integration assessment</div>
+      <h2 class="title">Cercano integration feasibility</h2>
+      <p class="desc">Technical and operational feasibility of connecting Cercano to the advisory workflow.</p>
+    </a>
+  </div>
+
+  <p class="foot">Reports are point-in-time assessments. Verify vendor and regulatory details before relying on them for a live decision.</p>
+</div>
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById('toggle');
+  var stored=null; try{stored=localStorage.getItem('reports-theme')}catch(e){}
+  var dark=stored? stored==='dark' : (window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  function apply(d){root.setAttribute('data-theme',d?'dark':'light');btn.textContent=d?'☀ Light':'◐ Dark'}
+  apply(dark);
+  btn.addEventListener('click',function(){dark=!dark;apply(dark);try{localStorage.setItem('reports-theme',dark?'dark':'light')}catch(e){}});
+})();
+</script>
+</body>
+</html>
