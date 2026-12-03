@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email Trust Score — What's Wrong and How to Fix It</title>
+<style>
+:root{
+  --bg:#fbfbfa; --surface:#fff; --ink:#16181d; --ink2:#3d434e; --ink3:#6b7280;
+  --rule:#e3e5e9; --rule2:#eef0f3;
+  --ok:#0f7a4d; --ok-bg:#e7f6ee; --ok-bd:#b6e3cb;
+  --warn:#9a6200; --warn-bg:#fdf3e0; --warn-bd:#f0d9a8;
+  --bad:#b3261e; --bad-bg:#fdecea; --bad-bd:#f3c2bd;
+  --grey:#5b6270; --grey-bg:#f1f2f4; --grey-bd:#dcdfe4;
+  --accent:#1f4fd8; --accent-bg:#eef2fe;
+  --code-bg:#f5f6f8; --code-ink:#24292f;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1115; --surface:#161a20; --ink:#e8eaee; --ink2:#b9c0cb; --ink3:#8b93a1;
+    --rule:#272d36; --rule2:#1e232b;
+    --ok:#5ed69b; --ok-bg:#12291f; --ok-bd:#1f4a36;
+    --warn:#f0b64b; --warn-bg:#2a2113; --warn-bd:#4a3a1c;
+    --bad:#ff8a80; --bad-bg:#2c1717; --bad-bd:#4d2624;
+    --grey:#9aa3b2; --grey-bg:#1c212a; --grey-bd:#2c333e;
+    --accent:#7ba0ff; --accent-bg:#151d33;
+    --code-bg:#11151b; --code-ink:#d6dbe4;
+    --shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:88px}
+body{margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16.5px; line-height:1.68; -webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px; margin:0 auto; padding:0 24px; display:grid;
+  grid-template-columns:230px minmax(0,1fr); gap:52px; align-items:start}
+@media(max-width:940px){
+  .wrap{grid-template-columns:minmax(0,1fr); gap:0; padding:0 20px; width:100%; max-width:100%}
+  main{width:100%; max-width:100%; overflow-x:hidden}
+}
+nav{position:sticky; top:0; align-self:start; max-height:100vh; overflow-y:auto; padding:28px 0 40px; font-size:13.5px}
+@media(max-width:940px){
+  nav{position:sticky; top:0; z-index:50; max-height:none; overflow:visible;
+      background:var(--bg); border-bottom:1px solid var(--rule); padding:12px 0;
+      margin:0 -20px; padding-left:20px; padding-right:20px; width:auto; max-width:100vw}
+  nav .navtitle{display:none}
+  nav ul{display:flex; gap:6px; overflow-x:auto; padding:0; margin:0; list-style:none; scrollbar-width:none}
+  nav ul::-webkit-scrollbar{display:none}
+  nav li{margin:0; flex:0 0 auto}
+  nav a{white-space:nowrap; border:1px solid var(--rule); border-radius:999px; padding:5px 12px; display:block}
+  nav a.active{background:var(--accent-bg); border-color:var(--accent); color:var(--accent)}
+}
+.navtitle{font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--ink3); font-weight:700; margin:0 0 14px}
+nav ul{list-style:none; padding:0; margin:0}
+nav li{margin:0 0 2px}
+nav a{color:var(--ink2); text-decoration:none; display:block; padding:6px 10px;
+  border-left:2px solid transparent; border-radius:0 4px 4px 0; line-height:1.4; transition:color .12s,background .12s}
+nav a:hover{color:var(--ink); background:var(--rule2)}
+nav a.active{color:var(--accent); border-left-color:var(--accent); background:var(--accent-bg); font-weight:600}
+
+main{padding:44px 0 100px; min-width:0}
+@media(max-width:940px){ main{padding:32px 0 72px} }
+
+h1{font-size:clamp(27px,3.8vw,40px); line-height:1.15; letter-spacing:-.022em; margin:0 0 16px; font-weight:750}
+h2{font-size:clamp(20px,2.5vw,26px); line-height:1.25; letter-spacing:-.015em; margin:60px 0 6px; font-weight:700; padding-top:8px}
+h2 .num{color:var(--ink3); font-weight:600; font-variant-numeric:tabular-nums; margin-right:10px}
+h3{font-size:18.5px; line-height:1.35; margin:32px 0 8px; font-weight:680}
+p{margin:0 0 14px; max-width:68ch; color:var(--ink2)}
+p strong,li strong{color:var(--ink); font-weight:650}
+a{color:var(--accent); text-decoration:none; border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+ul,ol{margin:0 0 14px; padding-left:22px; max-width:68ch; color:var(--ink2)}
+li{margin:0 0 7px}
+
+.deck{font-size:17.5px; line-height:1.6; color:var(--ink2); max-width:64ch; margin:0 0 20px}
+.meta{display:flex; flex-wrap:wrap; gap:8px 20px; font-size:13px; color:var(--ink3); margin:0 0 8px}
+.meta b{color:var(--ink2); font-weight:600}
+
+.verdict{border:1px solid var(--rule); border-left:4px solid var(--bad); background:var(--surface);
+  border-radius:8px; padding:22px 24px; margin:26px 0 8px; box-shadow:var(--shadow)}
+.verdict .kicker{font-size:11px; letter-spacing:.1em; text-transform:uppercase; font-weight:750; color:var(--bad); margin:0 0 9px}
+.verdict p{font-size:17px; line-height:1.6; color:var(--ink); margin:0 0 11px; max-width:64ch}
+.verdict p:last-child{margin-bottom:0}
+
+.badge{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700;
+  letter-spacing:.03em; text-transform:uppercase; padding:2px 8px; border-radius:4px;
+  border:1px solid; white-space:nowrap; line-height:1.7; vertical-align:1px}
+.b-ok{color:var(--ok); background:var(--ok-bg); border-color:var(--ok-bd)}
+.b-warn{color:var(--warn); background:var(--warn-bg); border-color:var(--warn-bd)}
+.b-bad{color:var(--bad); background:var(--bad-bg); border-color:var(--bad-bd)}
+.b-grey{color:var(--grey); background:var(--grey-bg); border-color:var(--grey-bd)}
+.badge::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor; flex:0 0 auto}
+
+.tw{overflow-x:auto; margin:14px 0 20px; border:1px solid var(--rule); border-radius:8px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:520px}
+th{text-align:left; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink3);
+  font-weight:700; padding:11px 14px; border-bottom:1px solid var(--rule); background:var(--rule2); white-space:nowrap}
+td{padding:11px 14px; border-bottom:1px solid var(--rule2); vertical-align:top; color:var(--ink2); line-height:1.6}
+tr:last-child td{border-bottom:0}
+td strong{color:var(--ink)}
+td.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+table.compact td,table.compact th{padding:9px 12px; font-size:14px}
+
+code{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  font-size:.86em; background:var(--code-bg); color:var(--code-ink); padding:1.5px 5px;
+  border-radius:4px; border:1px solid var(--rule); word-break:break-word}
+pre{background:var(--code-bg); border:1px solid var(--rule); border-radius:8px;
+  padding:13px 15px; overflow-x:auto; margin:12px 0 18px; line-height:1.6}
+pre code{background:none; border:0; padding:0; font-size:13px; color:var(--code-ink); white-space:pre; word-break:normal}
+
+.note{border:1px solid var(--rule); border-left:3px solid var(--accent); background:var(--accent-bg);
+  border-radius:0 8px 8px 0; padding:14px 17px; margin:16px 0 20px}
+.note p{margin:0; font-size:15px; color:var(--ink2); max-width:66ch}
+.note p+p{margin-top:9px}
+.note .lbl{font-size:11px; letter-spacing:.08em; text-transform:uppercase; font-weight:750;
+  color:var(--accent); display:block; margin-bottom:5px}
+.note.warn{border-left-color:var(--warn); background:var(--warn-bg)}
+.note.warn .lbl{color:var(--warn)}
+.note.bad{border-left-color:var(--bad); background:var(--bad-bg)}
+.note.bad .lbl{color:var(--bad)}
+.note.ok{border-left-color:var(--ok); background:var(--ok-bg)}
+.note.ok .lbl{color:var(--ok)}
+
+.fix{border-top:1px solid var(--rule); padding-top:22px; margin-top:26px}
+.fix:first-of-type{border-top:0; padding-top:0; margin-top:12px}
+.fix-h{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin:0 0 4px}
+.fix-h h3{margin:0}
+.fix-n{font-size:12px; font-weight:750; letter-spacing:.05em; color:var(--accent);
+  background:var(--accent-bg); border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);
+  border-radius:4px; padding:2px 8px; white-space:nowrap; flex:0 0 auto}
+.wrong{font-size:14.5px; color:var(--bad); margin:0 0 10px; max-width:66ch; font-weight:600}
+.wrong::before{content:"Wrong: "; font-weight:750}
+.right{font-size:14.5px; color:var(--ok); margin:0 0 12px; max-width:66ch; font-weight:600}
+.right::before{content:"Correct: "; font-weight:750}
+
+.src{font-size:12.5px; color:var(--ink3); margin:-4px 0 18px; max-width:68ch; line-height:1.55}
+.src a{color:var(--ink3); border-bottom-color:var(--rule)}
+.src a:hover{color:var(--accent)}
+.lede{font-size:16.5px; color:var(--ink2); max-width:66ch; margin:0 0 16px}
+ol.sources{padding-left:26px; font-size:13.5px; max-width:none}
+ol.sources li{margin-bottom:6px; color:var(--ink2); word-break:break-word}
+ol.sources a{font-size:13px}
+.sub{font-size:13.5px; color:var(--ink3); margin:-2px 0 12px}
+footer{margin-top:64px; padding-top:22px; border-top:1px solid var(--rule); font-size:12.5px; color:var(--ink3)}
+footer p{max-width:68ch; font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav id="toc">
+  <p class="navtitle">Contents</p>
+  <ul>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#wrong">What's wrong</a></li>
+    <li><a href="#technical">1. Technical fixes</a></li>
+    <li><a href="#engagement">2. Build engagement</a></li>
+    <li><a href="#contacts">3. Contacts &amp; BCC</a></li>
+    <li><a href="#signatures">4. Signatures</a></li>
+    <li><a href="#order">Order of work</a></li>
+    <li><a href="#sources">Sources</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<h1>Email trust score — what's wrong and how to fix it</h1>
+<p class="deck">Two things are broken: our technical setup, and our sending habits. Fixing only one won't work. Here is everything, in order, without the padding.</p>
+<div class="meta">
+  <span><b>Checked</b> 3 December 2026</span>
+  <span><b>Domain</b> c3alabs.com</span>
+  <span><b>Provider</b> Google Workspace</span>
+  <span><b>DNS host</b> Hostinger</span>
+</div>
+
+<section id="summary">
+<div class="verdict">
+  <p class="kicker">Summary</p>
+  <p><strong>Our emails carry Google's signature, not ours.</strong> That is the root cause. Gmail cannot fully trust the message, so it goes to spam.</p>
+  <p><strong>We also have no reports</strong>, so we cannot see what's failing or whether the old B2C damage has healed.</p>
+  <p><strong>And our sending habits work against us</strong> — BCC blasts, heavy signatures, and going quiet all suppress trust.</p>
+</div>
+
+<p class="lede">Four areas to fix. Technical first, then behaviour. Behaviour without the technical fix does nothing; the technical fix without behaviour recovers slowly.</p>
+
+<div class="tw">
+<table>
+<thead><tr><th style="width:34px">#</th><th>Area</th><th style="width:110px">Status</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td><strong>Our own email signature</strong></td><td><span class="badge b-bad">Missing</span></td><td>Turn on DKIM — 30 min</td></tr>
+<tr><td class="num">2</td><td><strong>Report collection</strong></td><td><span class="badge b-bad">Missing</span></td><td>Add report address — 10 min</td></tr>
+<tr><td class="num">3</td><td><strong>Sending habits</strong></td><td><span class="badge b-warn">Needs work</span></td><td>Steady 1-to-1 mail, no BCC blasts</td></tr>
+<tr><td class="num">4</td><td><strong>Signatures &amp; display names</strong></td><td><span class="badge b-warn">Needs work</span></td><td>Plain text, real names only</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note ok">
+  <span class="lbl">Not a problem</span>
+  <p><strong>Blacklists.</strong> Clean on 68 lists plus 37 more checked directly. Zero listings. Not the cause.</p>
+</div>
+</section>
+
+<section id="wrong">
+<h2><span class="num">1</span>What's wrong — in one table</h2>
+<div class="tw">
+<table>
+<thead><tr><th>What we're doing</th><th>Why it hurts</th><th style="width:100px">Fix</th></tr></thead>
+<tbody>
+<tr><td>Emails signed with Google's name</td><td>Gmail can't verify we sent it. Lands in spam. Breaks on every forward.</td><td><span class="badge b-bad">Critical</span></td></tr>
+<tr><td>No report address on our rules</td><td>We're blind. Can't see failures or impersonation.</td><td><span class="badge b-bad">Critical</span></td></tr>
+<tr><td>Going quiet to "let it recover"</td><td>Freezes reputation. Providers need fresh positive signals to replace bad ones.</td><td><span class="badge b-warn">High</span></td></tr>
+<tr><td>BCC blasts to external groups</td><td>Outlook explicitly flags large BCC sends as a negative signal.</td><td><span class="badge b-warn">High</span></td></tr>
+<tr><td>Heavy HTML signatures, banners, tracking pixels</td><td>Looks like bulk mail. Adds spam-scoring weight.</td><td><span class="badge b-warn">High</span></td></tr>
+<tr><td>Promotional display names, emojis, urgency words</td><td>Spam signal in the From line — the first thing filters read.</td><td><span class="badge b-warn">Medium</span></td></tr>
+<tr><td>URL shorteners, attachments on first contact</td><td>Hides destination; attachment scanning penalty.</td><td><span class="badge b-grey">Medium</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="technical">
+<h2><span class="num">2</span>Technical fixes — do these first</h2>
+<p class="lede">Nothing else works until these are done. About 40 minutes total.</p>
+
+<div class="fix">
+<div class="fix-h"><span class="fix-n">Fix 1</span><h3>Turn on our own email signature</h3></div>
+<p class="wrong">Emails are signed with Google's name, so the signature doesn't count in our favour.</p>
+<p class="right">Emails signed with our own name. Gmail and Outlook trust them.</p>
+
+<h4>Part A — Get the key from Google</h4>
+<ol>
+  <li>Sign in to <code>admin.google.com</code> as super admin.</li>
+  <li>Go to <strong>Apps → Google Workspace → Gmail</strong>.</li>
+  <li>Click <strong>Authenticate email</strong>.</li>
+  <li>Choose <code>c3alabs.com</code> in the domain box.</li>
+  <li>Click <strong>Generate New Record</strong>.</li>
+  <li>Pick <strong>2048 bit</strong>. Leave prefix as <code>google</code>.</li>
+  <li>Click <strong>Generate</strong>. Copy both values.</li>
+  <li><strong>Don't click "Start Authentication" yet.</strong></li>
+</ol>
+
+<h4>Part B — Add it at Hostinger</h4>
+<p>Go to <strong>Domains → c3alabs.com → DNS Zone Editor</strong> and add:</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:150px">Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Type</td><td><code>TXT</code></td></tr>
+<tr><td>Name</td><td><code>google._domainkey</code></td></tr>
+<tr><td>Value</td><td>Paste the full value from Google</td></tr>
+<tr><td>TTL</td><td><code>14400</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note bad">
+  <span class="lbl">The one mistake that breaks this</span>
+  <p>Enter <code>google._domainkey</code> only. Hostinger adds <code>.c3alabs.com</code> automatically. Typing the full domain gives you <code>google._domainkey.c3alabs.com.c3alabs.com</code> — nothing will find it.</p>
+</div>
+
+<h4>Part C — Switch on and test</h4>
+<ol>
+  <li>Wait 15–60 minutes.</li>
+  <li>Back in <strong>Authenticate email</strong>, click <strong>Start authentication</strong>.</li>
+  <li>Status should read <strong>"Authenticating email with DKIM"</strong>.</li>
+  <li>Send a test to a <strong>personal Gmail address</strong> — not yourself.</li>
+  <li>Open it → <strong>More (⋮) → Show original</strong>.</li>
+  <li>Look for <code>dkim=pass</code> mentioning <code>c3alabs.com</code>. Done.</li>
+</ol>
+</div>
+
+<div class="fix">
+<div class="fix-h"><span class="fix-n">Fix 2</span><h3>Start collecting the reports</h3></div>
+<p class="wrong">Our rule exists but has no address, so it does nothing.</p>
+<p class="right">We get daily reports showing what passes, what fails, and who is using our domain.</p>
+
+<ol>
+  <li>Create a mailbox: <code>dmarc-reports@c3alabs.com</code>.</li>
+  <li>In Hostinger, edit the <code>_dmarc</code> record to:</li>
+</ol>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:150px">Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Type</td><td><code>TXT</code></td></tr>
+<tr><td>Name</td><td><code>_dmarc</code></td></tr>
+<tr><td>Value</td><td><code>v=DMARC1; p=none; rua=mailto:dmarc-reports@c3alabs.com; pct=100; adkim=r; aspf=r</code></td></tr>
+</tbody>
+</table>
+</div>
+<ol start="3">
+  <li>Also set up <code>postmaster.google.com</code> — add the domain, verify it, read <strong>Compliance status</strong> and <strong>Spam rate</strong>.</li>
+</ol>
+<p>Read the reports for 2–4 weeks before tightening anything.</p>
+</div>
+</section>
+
+<section id="engagement">
+<h2><span class="num">3</span>Build positive engagement with real 1-to-1 conversations</h2>
+<p class="lede">This is the part most teams get wrong. Going silent does not help — it freezes your reputation instead of repairing it.</p>
+
+<div class="note bad">
+  <span class="lbl">Why silence fails</span>
+  <p>Mailbox providers need <strong>fresh positive signals</strong> to replace the bad ones. If you send nothing, there is nothing to replace them with. Reputation sits exactly where it was.</p>
+</div>
+
+<div class="fix">
+<div class="fix-h"><span class="fix-n">Fix 3</span><h3>Keep sending steady, normal business mail</h3></div>
+<p class="wrong">Going quiet to "let things cool down".</p>
+<p class="right">Steady 1-to-1 email to clients, partners and colleagues who reliably open and reply.</p>
+<ul>
+  <li>Have the team keep sending normal business email — proposals, follow-ups, updates.</li>
+  <li>Prioritise people who <strong>open and reply</strong>. Those are the strongest trust signals.</li>
+  <li>If a message still lands in someone's Spam, ask them to click <strong>"Not spam"</strong> and move it to the inbox. That is a direct positive signal.</li>
+  <li>Ask them to reply to the thread — even a one-line acknowledgement helps.</li>
+</ul>
+</div>
+
+<div class="fix">
+<div class="fix-h"><span class="fix-n">Fix 4</span><h3>Keep messages clean and lightweight</h3></div>
+<p class="wrong">Heavy HTML, banners, shorteners, attachments on first contact.</p>
+<p class="right">Plain text or minimal formatting while reputation recovers.</p>
+<ul>
+  <li>Plain text or very light formatting.</li>
+  <li>No URL shorteners (bit.ly, TinyURL) — they hide the destination.</li>
+  <li>No heavy HTML signatures or large images.</li>
+  <li>No attachments on first-touch emails while recovering.</li>
+</ul>
+</div>
+</section>
+
+<section id="contacts">
+<h2><span class="num">4</span>Have existing contacts whitelist you — and stop BCC blasts</h2>
+
+<div class="fix">
+<div class="fix-h"><span class="fix-n">Fix 5</span><h3>Ask contacts to whitelist us</h3></div>
+<p class="wrong">Assuming people will find us in their spam folder.</p>
+<p class="right">Active contacts add us to Contacts / Safe Senders and rescue misplaced mail.</p>
+<p>Ask active clients, partners and colleagues to:</p>
+<ul>
+  <li>Add your <code>@c3alabs.com</code> address to their <strong>Contacts</strong> or <strong>Safe Senders</strong> list.</li>
+  <li>Move any misplaced email out of Spam and click <strong>"Not spam"</strong>.</li>
+  <li>Reply to your threads.</li>
+</ul>
+<p class="src">Source: Microsoft Outlook Sender Support.</p>
+</div>
+
+<div class="fix">
+<div class="fix-h"><span class="fix-n">Fix 6</span><h3>Stop putting external groups in BCC</h3></div>
+<p class="wrong">BCC-ing groups of external recipients.</p>
+<p class="right">Send individually, or use a proper mailing tool if it's genuinely bulk.</p>
+<div class="note warn">
+  <span class="lbl">Why</span>
+  <p>Outlook explicitly flags large BCC sends as a negative signal. It is one of the clearest bulk-mail patterns a filter can see — and it costs you trust on every send.</p>
+</div>
+<p>For a B2B company with no marketing, this should be easy: there is no legitimate reason to BCC a group of external recipients.</p>
+</div>
+</section>
+
+<section id="signatures">
+<h2><span class="num">5</span>Simplify team-wide signatures and display names</h2>
+
+<div class="fix">
+<div class="fix-h"><span class="fix-n">Fix 7</span><h3>Display names: real name only</h3></div>
+<p class="wrong">Promotional taglines, urgency words, emojis in the From line.</p>
+<p class="right">Every employee's display name is just their real name.</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:50%">Don't use</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>Deviprasad Shetty | C3aLabs 🚀</td><td>Deviprasad Shetty</td></tr>
+<tr><td>Deviprasad - Book a call NOW!</td><td>Deviprasad Shetty</td></tr>
+<tr><td>Deviprasad Shetty, Founder &amp; CEO</td><td>Deviprasad Shetty</td></tr>
+</tbody>
+</table>
+</div>
+<p>The From line is the first thing a filter reads. Promotional text there is a spam signal.</p>
+</div>
+
+<div class="fix">
+<div class="fix-h"><span class="fix-n">Fix 8</span><h3>Signatures: plain text, 1–2 links</h3></div>
+<p class="wrong">Large banner images, tracking pixels, embedded scripts, multiple CTAs.</p>
+<p class="right">Plain text, name and role, one or two clean links.</p>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:50%">Remove</th><th>Keep</th></tr></thead>
+<tbody>
+<tr><td>Large banner / logo image</td><td>Name and role as text</td></tr>
+<tr><td>Tracking pixels</td><td>Company website link</td></tr>
+<tr><td>Embedded scripts or widgets</td><td>Phone number</td></tr>
+<tr><td>Multiple promotional CTAs</td><td>—</td></tr>
+<tr><td>Social icon rows</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+<p class="src">Sources: Microsoft Outlook Sender Support, MailReach.</p>
+</div>
+</section>
+
+<section id="order">
+<h2><span class="num">6</span>Order of work</h2>
+<div class="tw">
+<table>
+<thead><tr><th style="width:40px">#</th><th>Task</th><th style="width:90px">Time</th><th>Why this order</th><th style="width:110px">Who</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>Turn on our own signature (Fix 1)</td><td>30 min</td><td>Nothing else works until this is done</td><td>IT</td></tr>
+<tr><td class="num">2</td><td>Test it with a real send</td><td>5 min</td><td>Proves it worked</td><td>IT</td></tr>
+<tr><td class="num">3</td><td>Add report address (Fix 2)</td><td>10 min</td><td>Tells us if damage remains</td><td>IT</td></tr>
+<tr><td class="num">4</td><td>Stop BCC blasts (Fix 6)</td><td>Today</td><td>Stops new damage immediately</td><td>Everyone</td></tr>
+<tr><td class="num">5</td><td>Simplify display names (Fix 7)</td><td>1 hour</td><td>Removes a spam signal from every email</td><td>IT / admin</td></tr>
+<tr><td class="num">6</td><td>Strip signatures (Fix 8)</td><td>1 hour</td><td>Same — affects every send</td><td>IT / admin</td></tr>
+<tr><td class="num">7</td><td>Start steady 1-to-1 mail (Fix 3)</td><td>Ongoing</td><td>Rebuilds trust with fresh signals</td><td>Everyone</td></tr>
+<tr><td class="num">8</td><td>Ask contacts to whitelist (Fix 5)</td><td>Ongoing</td><td>Direct positive signal per contact</td><td>Sales / everyone</td></tr>
+<tr><td class="num">9</td><td>Keep messages lightweight (Fix 4)</td><td>Ongoing</td><td>Reduces spam scoring</td><td>Everyone</td></tr>
+<tr><td class="num">10</td><td>Tighten DMARC rules</td><td>4–8 weeks</td><td>Only after reports look clean</td><td>IT</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note bad">
+  <span class="lbl">Do not skip ahead</span>
+  <p>If you tighten the DMARC rules before Fix 1 works, <strong>our own forwarded emails start getting blocked.</strong> This is the one sequencing mistake that causes real damage.</p>
+</div>
+
+<div class="note ok">
+  <span class="lbl">How long until trust recovers</span>
+  <p>Weeks to months. Google publishes no timeline. Practitioners report 2–6 weeks from a middling reputation once complaints stop, longer from a bad one.</p>
+  <p>Judge progress by <strong>Spam rate</strong> and <strong>Compliance status</strong> in Postmaster Tools, not by the reputation badge — that lags behind.</p>
+</div>
+</section>
+
+<section id="sources">
+<h2><span class="num">7</span>Sources</h2>
+<ol class="sources">
+<li>Google — Email sender guidelines. <a href="https://support.google.com/a/answer/81126">support.google.com/a/answer/81126</a></li>
+<li>Google — Sender guidelines FAQ. <a href="https://support.google.com/a/answer/14229414">support.google.com/a/answer/14229414</a></li>
+<li>Google — Set up DKIM. <a href="https://support.google.com/a/answer/174124">support.google.com/a/answer/174124</a></li>
+<li>Google — Set up DMARC. <a href="https://support.google.com/a/answer/2466580">support.google.com/a/answer/2466580</a></li>
+<li>Google — Postmaster Tools. <a href="https://support.google.com/a/answer/6258950">support.google.com/a/answer/6258950</a></li>
+<li>Microsoft — Outlook Sender Support (BCC, signatures, safe senders). <a href="https://support.microsoft.com/en-us/outlook/fix-ndr-error-550-5-7-515-in-outlook-com">support.microsoft.com</a></li>
+<li>Microsoft — Requirements for high-volume senders. <a href="https://techcommunity.microsoft.com/blog/microsoftthreatprotectionblog/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730">techcommunity.microsoft.com</a></li>
+<li>Yahoo — Sender Best Practices. <a href="https://senders.yahooinc.com/best-practices/">senders.yahooinc.com</a></li>
+<li>Hostinger — Managing TXT records. <a href="https://www.hostinger.com/support/1583664-how-to-manage-txt-records-at-hostinger/">hostinger.com/support/1583664</a></li>
+<li>MailReach — Google Workspace email going to spam. <a href="https://www.mailreach.co/blog/google-workspace-email-going-to-spam">mailreach.co/blog</a></li>
+<li>r/Emailmarketing — Recovering domain reputation. <a href="https://www.reddit.com/r/Emailmarketing/comments/1hlookb/practical_tips_to_recover_domain_reputation/">reddit.com/r/Emailmarketing</a></li>
+</ol>
+</section>
+
+<footer>
+  <p>Checked 3 December 2026 from public records only. No accounts accessed, no test emails sent. Technical findings confirmed by at least two independent services.</p>
+</footer>
+
+</main>
+</div>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if(!('IntersectionObserver' in window) || !sections.length) return;
+  var visible = new Set();
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting) visible.add(e.target.id); else visible.delete(e.target.id);
+    });
+    var current = null;
+    for(var i=0;i<sections.length;i++){
+      if(visible.has(sections[i].id)){ current = sections[i].id; break; }
+    }
+    if(!current){
+      var y = window.scrollY + 120;
+      for(var j=0;j<sections.length;j++){
+        if(sections[j].offsetTop <= y) current = sections[j].id;
+      }
+    }
+    links.forEach(function(a){
+      a.classList.toggle('active', a.getAttribute('href') === '#'+current);
+    });
+  }, {rootMargin:'-88px 0px -55% 0px', threshold:0});
+  sections.forEach(function(s){ io.observe(s); });
+})();
+</script>
+</body>
+</html>
