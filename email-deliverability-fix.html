@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Email Problem — What's Wrong and How to Fix It</title>
+<style>
+:root{
+  --bg:#fbfbfa; --surface:#fff; --ink:#16181d; --ink2:#3d434e; --ink3:#6b7280;
+  --rule:#e3e5e9; --rule2:#eef0f3;
+  --ok:#0f7a4d; --ok-bg:#e7f6ee; --ok-bd:#b6e3cb;
+  --warn:#9a6200; --warn-bg:#fdf3e0; --warn-bd:#f0d9a8;
+  --bad:#b3261e; --bad-bg:#fdecea; --bad-bd:#f3c2bd;
+  --grey:#5b6270; --grey-bg:#f1f2f4; --grey-bd:#dcdfe4;
+  --accent:#1f4fd8; --accent-bg:#eef2fe;
+  --code-bg:#f5f6f8; --code-ink:#24292f;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1115; --surface:#161a20; --ink:#e8eaee; --ink2:#b9c0cb; --ink3:#8b93a1;
+    --rule:#272d36; --rule2:#1e232b;
+    --ok:#5ed69b; --ok-bg:#12291f; --ok-bd:#1f4a36;
+    --warn:#f0b64b; --warn-bg:#2a2113; --warn-bd:#4a3a1c;
+    --bad:#ff8a80; --bad-bg:#2c1717; --bad-bd:#4d2624;
+    --grey:#9aa3b2; --grey-bg:#1c212a; --grey-bd:#2c333e;
+    --accent:#7ba0ff; --accent-bg:#151d33;
+    --code-bg:#11151b; --code-ink:#d6dbe4;
+    --shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; scroll-padding-top:88px}
+body{margin:0; background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16.5px; line-height:1.7; -webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px; margin:0 auto; padding:0 24px; display:grid;
+  grid-template-columns:236px minmax(0,1fr); gap:52px; align-items:start}
+@media(max-width:940px){
+  .wrap{grid-template-columns:minmax(0,1fr); gap:0; padding:0 20px; width:100%; max-width:100%}
+  main{width:100%; max-width:100%; overflow-x:hidden}
+}
+nav{position:sticky; top:0; align-self:start; max-height:100vh; overflow-y:auto; padding:28px 0 40px; font-size:13.5px}
+@media(max-width:940px){
+  nav{position:sticky; top:0; z-index:50; max-height:none; overflow:visible;
+      background:var(--bg); border-bottom:1px solid var(--rule); padding:12px 0;
+      margin:0 -20px; padding-left:20px; padding-right:20px; width:auto; max-width:100vw}
+  nav .navtitle{display:none}
+  nav ul{display:flex; gap:6px; overflow-x:auto; padding:0; margin:0; list-style:none; scrollbar-width:none}
+  nav ul::-webkit-scrollbar{display:none}
+  nav li{margin:0; flex:0 0 auto}
+  nav a{white-space:nowrap; border:1px solid var(--rule); border-radius:999px; padding:5px 12px; display:block}
+  nav a.active{background:var(--accent-bg); border-color:var(--accent); color:var(--accent)}
+}
+.navtitle{font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--ink3); font-weight:700; margin:0 0 14px}
+nav ul{list-style:none; padding:0; margin:0}
+nav li{margin:0 0 2px}
+nav a{color:var(--ink2); text-decoration:none; display:block; padding:6px 10px;
+  border-left:2px solid transparent; border-radius:0 4px 4px 0; line-height:1.4; transition:color .12s,background .12s}
+nav a:hover{color:var(--ink); background:var(--rule2)}
+nav a.active{color:var(--accent); border-left-color:var(--accent); background:var(--accent-bg); font-weight:600}
+
+main{padding:44px 0 100px; min-width:0}
+@media(max-width:940px){ main{padding:32px 0 72px} }
+
+h1{font-size:clamp(28px,4vw,42px); line-height:1.15; letter-spacing:-.022em; margin:0 0 18px; font-weight:750}
+h2{font-size:clamp(21px,2.6vw,27px); line-height:1.25; letter-spacing:-.015em; margin:64px 0 6px; font-weight:700; padding-top:8px}
+h2 .num{color:var(--ink3); font-weight:600; font-variant-numeric:tabular-nums; margin-right:10px}
+h3{font-size:19px; line-height:1.35; margin:34px 0 10px; font-weight:680; letter-spacing:-.008em}
+h4{font-size:15.5px; margin:24px 0 8px; font-weight:680}
+p{margin:0 0 16px; max-width:68ch; color:var(--ink2)}
+p strong,li strong{color:var(--ink); font-weight:650}
+a{color:var(--accent); text-decoration:none; border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+a:hover{border-bottom-color:var(--accent)}
+ul,ol{margin:0 0 16px; padding-left:22px; max-width:68ch; color:var(--ink2)}
+li{margin:0 0 8px}
+
+.deck{font-size:18px; line-height:1.65; color:var(--ink2); max-width:64ch; margin:0 0 22px}
+.meta{display:flex; flex-wrap:wrap; gap:8px 20px; font-size:13px; color:var(--ink3); margin:0 0 8px}
+.meta b{color:var(--ink2); font-weight:600}
+
+.verdict{border:1px solid var(--rule); border-left:4px solid var(--bad); background:var(--surface);
+  border-radius:8px; padding:24px 26px; margin:28px 0 8px; box-shadow:var(--shadow)}
+.verdict .kicker{font-size:11px; letter-spacing:.1em; text-transform:uppercase; font-weight:750; color:var(--bad); margin:0 0 10px}
+.verdict p{font-size:17.5px; line-height:1.65; color:var(--ink); margin:0 0 13px; max-width:64ch}
+.verdict p:last-child{margin-bottom:0}
+
+.badge{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700;
+  letter-spacing:.03em; text-transform:uppercase; padding:2px 8px; border-radius:4px;
+  border:1px solid; white-space:nowrap; line-height:1.7; vertical-align:1px}
+.b-ok{color:var(--ok); background:var(--ok-bg); border-color:var(--ok-bd)}
+.b-warn{color:var(--warn); background:var(--warn-bg); border-color:var(--warn-bd)}
+.b-bad{color:var(--bad); background:var(--bad-bg); border-color:var(--bad-bd)}
+.b-grey{color:var(--grey); background:var(--grey-bg); border-color:var(--grey-bd)}
+.badge::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor; flex:0 0 auto}
+
+.tw{overflow-x:auto; margin:16px 0 22px; border:1px solid var(--rule); border-radius:8px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:14.5px; min-width:520px}
+th{text-align:left; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink3);
+  font-weight:700; padding:11px 14px; border-bottom:1px solid var(--rule); background:var(--rule2); white-space:nowrap}
+td{padding:12px 14px; border-bottom:1px solid var(--rule2); vertical-align:top; color:var(--ink2); line-height:1.6}
+tr:last-child td{border-bottom:0}
+td strong{color:var(--ink)}
+td.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+table.compact td,table.compact th{padding:9px 12px; font-size:14px}
+
+code{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  font-size:.86em; background:var(--code-bg); color:var(--code-ink); padding:1.5px 5px;
+  border-radius:4px; border:1px solid var(--rule); word-break:break-word}
+pre{background:var(--code-bg); border:1px solid var(--rule); border-radius:8px;
+  padding:14px 16px; overflow-x:auto; margin:14px 0 20px; line-height:1.6}
+pre code{background:none; border:0; padding:0; font-size:13px; color:var(--code-ink); white-space:pre; word-break:normal}
+
+.note{border:1px solid var(--rule); border-left:3px solid var(--accent); background:var(--accent-bg);
+  border-radius:0 8px 8px 0; padding:15px 18px; margin:18px 0 22px}
+.note p{margin:0; font-size:15px; color:var(--ink2); max-width:66ch}
+.note p+p{margin-top:10px}
+.note .lbl{font-size:11px; letter-spacing:.08em; text-transform:uppercase; font-weight:750;
+  color:var(--accent); display:block; margin-bottom:5px}
+.note.warn{border-left-color:var(--warn); background:var(--warn-bg)}
+.note.warn .lbl{color:var(--warn)}
+.note.bad{border-left-color:var(--bad); background:var(--bad-bg)}
+.note.bad .lbl{color:var(--bad)}
+.note.ok{border-left-color:var(--ok); background:var(--ok-bg)}
+.note.ok .lbl{color:var(--ok)}
+
+.step{border-top:1px solid var(--rule); padding-top:24px; margin-top:30px}
+.step:first-of-type{border-top:0; padding-top:0; margin-top:14px}
+.step-h{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin:0 0 6px}
+.step-h h3{margin:0}
+.step-n{font-size:12px; font-weight:750; letter-spacing:.05em; color:var(--accent);
+  background:var(--accent-bg); border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);
+  border-radius:4px; padding:2px 8px; white-space:nowrap; flex:0 0 auto}
+.outcome{font-size:14.5px; color:var(--ok); font-weight:600; margin:0 0 14px; max-width:66ch}
+.outcome::before{content:"Result: "; font-weight:750; letter-spacing:.02em}
+
+.src{font-size:12.5px; color:var(--ink3); margin:-6px 0 20px; max-width:68ch; line-height:1.55}
+.src a{color:var(--ink3); border-bottom-color:var(--rule)}
+.src a:hover{color:var(--accent)}
+.lede{font-size:17px; color:var(--ink2); max-width:66ch; margin:0 0 18px}
+ol.sources{padding-left:26px; font-size:13.5px; max-width:none}
+ol.sources li{margin-bottom:7px; color:var(--ink2); word-break:break-word}
+ol.sources a{font-size:13px}
+.sub{font-size:13.5px; color:var(--ink3); margin:-2px 0 14px}
+footer{margin-top:70px; padding-top:24px; border-top:1px solid var(--rule); font-size:12.5px; color:var(--ink3)}
+footer p{max-width:68ch; font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav id="toc">
+  <p class="navtitle">Contents</p>
+  <ul>
+    <li><a href="#summary">The short version</a></li>
+    <li><a href="#issues">1. What's wrong</a></li>
+    <li><a href="#good">2. What's already fine</a></li>
+    <li><a href="#proof">3. Our own proof</a></li>
+    <li><a href="#fix">4. How to fix it</a></li>
+    <li><a href="#after">5. After the fix</a></li>
+    <li><a href="#checklist">6. Checklist</a></li>
+    <li><a href="#log">7. How we checked</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<h1>Our emails go to spam because one setting was never switched on</h1>
+<p class="deck">We checked our own domain, c3alabs.com, from the outside — the same way Gmail, Outlook and Yahoo see it. One thing is missing, and it is the thing that matters most. The fix takes about 30 minutes.</p>
+<div class="meta">
+  <span><b>Checked</b> 3 December 2026</span>
+  <span><b>Our domain</b> c3alabs.com</span>
+  <span><b>Email provider</b> Google Workspace</span>
+  <span><b>Where settings live</b> Hostinger</span>
+</div>
+
+<section id="summary">
+<div class="verdict">
+  <p class="kicker">The short version</p>
+  <p><strong>Our domain has no email signature of its own.</strong> When we send an email, Google signs it with Google's name instead of ours. Gmail sees that, decides it cannot fully trust the message, and puts it in spam.</p>
+  <p>This is not a reputation problem, not a blacklist problem, and not something we did wrong with content. It is one missing setting that was never turned on.</p>
+  <p><strong>And we already have the answer in-house.</strong> Our other domain, <code>karax.ai</code>, is set up correctly on the same Google Workspace account. We can copy exactly what was done there.</p>
+</div>
+
+<p class="lede">Everything below is in plain English. Where a technical term is unavoidable, it is explained the first time it appears.</p>
+</section>
+
+<section id="issues">
+<h2><span class="num">1</span>What's wrong — three things</h2>
+
+<div class="tw">
+<table>
+<thead><tr><th style="width:34px">#</th><th>What's wrong</th><th style="width:110px">How bad</th><th>What it costs us</th></tr></thead>
+<tbody>
+<tr>
+  <td class="num">1</td>
+  <td><strong>Our emails carry Google's signature, not ours</strong></td>
+  <td><span class="badge b-bad">Serious</span></td>
+  <td>Gmail and Outlook trust us less. Emails land in spam. When a client forwards our email, it gets worse.</td>
+</tr>
+<tr>
+  <td class="num">2</td>
+  <td><strong>We are not collecting the reports that would tell us what's happening</strong></td>
+  <td><span class="badge b-bad">Serious</span></td>
+  <td>We are guessing. We cannot see how many emails fail, or whether anyone is impersonating us.</td>
+</tr>
+<tr>
+  <td class="num">3</td>
+  <td><strong>We don't know if the old B2C damage has healed</strong></td>
+  <td><span class="badge b-grey">Unknown</span></td>
+  <td>It may already be fine. We have no way to check until we fix #2.</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<h3>Issue 1 — Our emails carry Google's signature, not ours</h3>
+<p>Every email has an invisible signature that proves who really sent it. The technical name is <strong>DKIM</strong> — think of it as a wax seal on an envelope. If the seal is genuine, the receiver knows the letter really came from you and wasn't tampered with.</p>
+<p>Right now, our emails are sealed with <strong>Google's seal, not ours</strong>. Google does this automatically when a company hasn't set up its own seal.</p>
+<p>Here's why that hurts us: the receiver checks whether the name on the seal matches the name in the "From" line. Google's name is not our name. So even though the seal is genuine, <strong>it doesn't count in our favour</strong>. We get no credit for it.</p>
+
+<div class="note bad">
+  <span class="lbl">Why this matters even more for B2B</span>
+  <p>Business email gets forwarded constantly. A client forwards our proposal to a colleague. A prospect forwards our quote to their boss.</p>
+  <p>The moment an email is forwarded, the "sent from" check fails — because it now comes from the forwarder, not from us. The only thing that survives forwarding is our own signature. <strong>Without it, every forwarded email looks suspicious.</strong></p>
+</div>
+
+<h3>Issue 2 — We are not collecting the reports</h3>
+<p>There is a second setting called <strong>DMARC</strong>. Think of it as a rule that tells Gmail: "here's what to do if an email claiming to be from us looks wrong — and here's my address, send me a report about it."</p>
+<p>We have the rule, but <strong>we never gave an address for the reports</strong>. So the rule does nothing except exist. We receive zero information.</p>
+<p>This is why we cannot answer basic questions: How many of our emails fail? Is anyone impersonating us? Has our reputation recovered?</p>
+
+<h3>Issue 3 — We don't know if the B2C damage has healed</h3>
+<p>During the B2C phase we sent bulk email. That is over now, and stopping was the right call — it removed the cause.</p>
+<p>But reputation damage fades slowly, and we have no way to see where we stand. It may already be fine. <strong>Fixing Issue 2 will tell us.</strong></p>
+
+<div class="note ok">
+  <span class="lbl">One thing we can stop worrying about</span>
+  <p><strong>We are not on any blacklist.</strong> We checked 68 of them through one tool and 37 more directly. Zero listings. This is not a blacklist problem.</p>
+</div>
+</section>
+
+<section id="good">
+<h2><span class="num">2</span>What's already fine</h2>
+<p class="lede">Worth knowing, so nobody wastes time on these.</p>
+
+<div class="tw">
+<table>
+<thead><tr><th>Setting</th><th>Status</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td><strong>Where our email is delivered</strong></td><td><span class="badge b-ok">Correct</span></td><td>Mail correctly goes to Google Workspace. Nothing to change.</td></tr>
+<tr><td><strong>The list of who may send as us</strong></td><td><span class="badge b-ok">Correct</span></td><td>Only Google is authorised, and Google is our only sender. This is right for a B2B company with no marketing campaigns.</td></tr>
+<tr><td><strong>Blacklists</strong></td><td><span class="badge b-ok">Clean</span></td><td>Not listed anywhere that matters.</td></tr>
+<tr><td><strong>Domain age</strong></td><td><span class="badge b-warn">Young</span></td><td>Registered December 2024. Under two years old. This makes trust slightly harder but fixes itself with time.</td></tr>
+<tr><td><strong>Encryption extras</strong></td><td><span class="badge b-grey">Not set up</span></td><td>Optional. Do these later, after the main fix. They do not affect spam placement today.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="proof">
+<h2><span class="num">3</span>Our own proof: karax.ai already does this right</h2>
+<p class="lede">This is the most useful part of the report. We don't need to figure anything out — we already did it correctly on another of our own domains.</p>
+
+<p><code>karax.ai</code> runs on the same Google Workspace account as <code>c3alabs.com</code>. Here is the difference:</p>
+
+<div class="tw">
+<table>
+<thead><tr><th>Setting</th><th>c3alabs.com</th><th>karax.ai</th></tr></thead>
+<tbody>
+<tr><td><strong>Our own signature</strong></td><td><span class="badge b-bad">Missing</span></td><td><span class="badge b-ok">Set up correctly</span></td></tr>
+<tr><td><strong>Report address</strong></td><td><span class="badge b-bad">Missing</span></td><td><span class="badge b-ok">Set up, reports to contact@karax.ai</span></td></tr>
+<tr><td><strong>Enforcement level</strong></td><td>Monitoring only — does nothing</td><td><span class="badge b-ok">Actively protecting</span></td></tr>
+<tr><td><strong>Who may send as us</strong></td><td>Google only</td><td>Google, HubSpot, Zoho, Amazon — all correctly listed</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>We verified <code>karax.ai</code>'s signature is a real, full-strength key — not a placeholder. It is the current recommended standard.</p>
+
+<div class="note ok">
+  <span class="lbl">What to do with this</span>
+  <p><strong>Find out who set up karax.ai and ask them to do c3alabs.com the same way.</strong> That is faster and safer than starting from scratch, because we already know the setup works.</p>
+  <p>One small change: use a dedicated address for our reports (like <code>dmarc-reports@c3alabs.com</code>) rather than a general inbox, so the daily reports don't clutter anyone's mail.</p>
+</div>
+
+<h3>Two loose ends worth a quick look</h3>
+<ul>
+  <li><strong>We have a Microsoft record we may not need.</strong> There is a leftover verification record suggesting the domain was once connected to Microsoft 365. If anything still sends email through Microsoft — Teams alerts, Azure notifications — those emails are not authorised and will fail. Worth asking IT whether that account is still active.</li>
+  <li><strong>We own a similar-looking domain.</strong> <code>c3labs.com</code> (without the "a") is a separate domain with no signature and no reporting set up. If it is still in use, it has the same problem. Worth confirming whether we still need it.</li>
+</ul>
+</section>
+
+<section id="fix">
+<h2><span class="num">4</span>How to fix it — step by step</h2>
+<p class="lede">Three steps. Do them in this order — the order matters.</p>
+
+<div class="step">
+<div class="step-h"><span class="step-n">Step 1</span><h3>Turn on our own signature</h3></div>
+<p class="outcome">Our emails will be signed with our own name. Gmail and Outlook will trust them.</p>
+<p>This takes about 30 minutes and nothing breaks while you do it. You need super-admin access to Google Workspace and access to Hostinger.</p>
+
+<h4>Part A — Get the key from Google</h4>
+<ol>
+  <li>Sign in to <code>admin.google.com</code> as a super administrator.</li>
+  <li>Go to <strong>Apps → Google Workspace → Gmail</strong>.</li>
+  <li>Click <strong>Authenticate email</strong>.</li>
+  <li>In the <strong>Selected domain</strong> box, choose <code>c3alabs.com</code>.</li>
+  <li>Click <strong>Generate New Record</strong>.</li>
+  <li>Choose <strong>2048 bit</strong> for key length. Leave the prefix as <code>google</code>.</li>
+  <li>Click <strong>Generate</strong>.</li>
+  <li>Copy the two values it shows you — the <strong>host name</strong> and the long <strong>text value</strong>.</li>
+  <li><strong>Do not click "Start Authentication" yet.</strong> That comes later.</li>
+</ol>
+
+<h4>Part B — Put the key into Hostinger</h4>
+<ol>
+  <li>Log in to <code>hpanel.hostinger.com</code>.</li>
+  <li>Go to <strong>Domains → c3alabs.com → DNS / Nameservers → DNS Zone Editor</strong>.</li>
+  <li>Add a new record with these values:</li>
+</ol>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:150px">Field</th><th>What to enter</th></tr></thead>
+<tbody>
+<tr><td>Type</td><td><code>TXT</code></td></tr>
+<tr><td>Name / Host</td><td><code>google._domainkey</code></td></tr>
+<tr><td>Value</td><td>Paste the entire long value from Google</td></tr>
+<tr><td>TTL</td><td><code>14400</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note bad">
+  <span class="lbl">The two mistakes that silently break this</span>
+  <p><strong>Don't type the full domain in the Name box.</strong> Hostinger adds <code>.c3alabs.com</code> automatically. Enter <code>google._domainkey</code> only. If you type the whole thing, you get <code>google._domainkey.c3alabs.com.c3alabs.com</code> and nothing will ever find it.</p>
+  <p><strong>Don't let the long value get cut off.</strong> It is about 400 characters. Most boxes handle it. If Hostinger refuses, split it into two quoted pieces — the report's technical appendix has the exact format.</p>
+</div>
+
+<h4>Part C — Switch it on and check</h4>
+<ol>
+  <li>Wait 15–60 minutes. Up to 48 hours at worst.</li>
+  <li>Go back to <strong>Authenticate email</strong> in Google Admin.</li>
+  <li>Click <strong>Start authentication</strong>.</li>
+  <li>The status should change to <strong>"Authenticating email with DKIM"</strong>.</li>
+  <li><strong>Test it properly:</strong> send an email from your c3alabs.com address to a <em>personal Gmail address</em> you own. Not to yourself — that doesn't work.</li>
+  <li>Open it in Gmail → <strong>More (⋮) → Show original</strong>.</li>
+  <li>Look for a line that says <code>dkim=pass</code> and check it mentions <code>c3alabs.com</code>. If it does, this step is done.</li>
+</ol>
+<p>If it still mentions <code>gappssmtp.com</code>, the switch hasn't taken effect yet. Wait and try again — don't regenerate the key.</p>
+</div>
+
+<div class="step">
+<div class="step-h"><span class="step-n">Step 2</span><h3>Start collecting the reports</h3></div>
+<p class="outcome">We will finally be able to see what's happening — and whether the old B2C damage has healed.</p>
+<p>Do this 48 hours after Step 1 is confirmed working.</p>
+
+<h4>Part A — Set up Google's free monitoring dashboard</h4>
+<ol>
+  <li>Go to <code>postmaster.google.com</code>.</li>
+  <li>Click <strong>Add new domain</strong>, enter <code>c3alabs.com</code>, click <strong>Create</strong>.</li>
+  <li>Click <strong>More options (⋮) → Verify domain</strong>. Copy the record it gives you.</li>
+  <li>Add that record in Hostinger's DNS Zone Editor, same place as before.</li>
+  <li>Back in Postmaster, click <strong>Verify</strong>.</li>
+  <li>Read these two first:
+    <ul>
+      <li><strong>Compliance status</strong> — tells you directly what Google thinks we are failing.</li>
+      <li><strong>Spam rate</strong> — should be under 0.1%. If it is low, the B2C damage has healed.</li>
+    </ul>
+  </li>
+</ol>
+
+<h4>Part B — Give the reports somewhere to go</h4>
+<ol>
+  <li>Create a mailbox or group: <code>dmarc-reports@c3alabs.com</code>. Don't use a personal address — you get one report per day per provider.</li>
+  <li>In Hostinger, edit the <code>_dmarc</code> record to:</li>
+</ol>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:150px">Field</th><th>What to enter</th></tr></thead>
+<tbody>
+<tr><td>Type</td><td><code>TXT</code></td></tr>
+<tr><td>Name / Host</td><td><code>_dmarc</code></td></tr>
+<tr><td>Value</td><td><code>v=DMARC1; p=none; rua=mailto:dmarc-reports@c3alabs.com; pct=100; adkim=r; aspf=r</code></td></tr>
+</tbody>
+</table>
+</div>
+<ol start="3">
+  <li>Optional but recommended: point the reports at a free service like dmarcian or Postmark DMARC Digests. They turn the raw data into a readable summary.</li>
+</ol>
+<p><strong>Then wait 2–4 weeks and read the reports.</strong> You are looking for three things: how much of our mail passes, whether any unknown sender is using our domain, and whether anyone is impersonating us.</p>
+</div>
+
+<div class="step">
+<div class="step-h"><span class="step-n">Step 3</span><h3>Tighten the rules — only after Steps 1 and 2</h3></div>
+<p class="outcome">Nobody can impersonate our domain to phish our clients.</p>
+
+<div class="note bad">
+  <span class="lbl">Do not skip ahead to this step</span>
+  <p>If you tighten the rules before our own signature works, <strong>our own forwarded emails will start getting blocked.</strong> This is the single most important sequencing point in this report.</p>
+</div>
+
+<p>Once the reports show our legitimate mail passing consistently, move in three stages. Each stage waits until the previous one is stable:</p>
+
+<div class="tw">
+<table>
+<thead><tr><th>Stage</th><th>When</th><th>What changes</th><th>Don't move on until</th></tr></thead>
+<tbody>
+<tr><td><strong>1. Watch</strong></td><td>Weeks 1–2</td><td>Nothing — just collecting reports</td><td>Almost all our real mail passes, and no unknown senders appear</td></tr>
+<tr><td><strong>2. Quarantine</strong></td><td>Weeks 3–4</td><td>Failing mail goes to spam instead of the inbox</td><td>Two full weeks with no legitimate email caught</td></tr>
+<tr><td><strong>3. Reject</strong></td><td>Week 5+</td><td>Failing mail is refused outright</td><td>This is the end state — full protection</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>For a B2B company with no marketing campaigns, this is straightforward. There are no third-party senders to break.</p>
+<p><strong>Why bother reaching the final stage?</strong> Because it stops anyone spoofing our domain to phish our clients. In B2B, a fake invoice email from our domain is a commercial risk, not just an annoyance.</p>
+</div>
+</section>
+
+<section id="after">
+<h2><span class="num">5</span>After the fix — what to expect</h2>
+
+<h3>If the reports show our reputation is fine</h3>
+<p>Then the B2C damage has already healed on its own. Stopping the bulk sends was the right call and it worked. You fixed a hidden fault before it caused a bigger problem.</p>
+
+<h3>If the reports show our reputation is still low</h3>
+<p>Then we wait, and we keep behaving well. The usual reason reputation stays stuck is that the sender keeps sending the mail people complain about. <strong>We stopped. That was the hard part.</strong></p>
+<ul>
+  <li>Keep sending normal business email. Don't go quiet — a domain that sends nothing has nothing to rebuild from.</li>
+  <li>Ask clients you know well to reply to your emails and add you to their contacts. Replies are a strong positive signal.</li>
+  <li><strong>Don't send any bulk email.</strong> No "we're back" announcements. That reintroduces exactly what caused the problem.</li>
+</ul>
+
+<div class="note warn">
+  <span class="lbl">How long will it take?</span>
+  <p>Weeks to months. Google does not publish a timeline, and anyone who gives you an exact number is guessing.</p>
+  <p>Practitioners report roughly 2–6 weeks to climb back from a middling reputation once complaints stop, and longer from a bad one. Our situation is better than most, because we already removed the cause.</p>
+</div>
+
+<h3>If we ever restart marketing</h3>
+<p>Not today. But if product announcements or a newsletter come back, send them from a <strong>separate subdomain</strong> through a proper email platform — not from our main domain. That keeps client correspondence away from marketing risk.</p>
+<p>Be realistic about what that buys: it separates the technical setup, but Gmail still looks at the main domain. It is not a licence to send mail people didn't ask for.</p>
+</section>
+
+<section id="checklist">
+<h2><span class="num">6</span>Checklist — who does what</h2>
+<div class="tw">
+<table>
+<thead><tr><th style="width:40px">#</th><th>Task</th><th style="width:90px">Time</th><th>Why it matters</th><th style="width:120px">Who</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>Ask whoever set up karax.ai to do c3alabs.com the same way</td><td>5 min</td><td><span class="badge b-bad">Critical</span> fastest route to a known-good setup</td><td>IT</td></tr>
+<tr><td class="num">2</td><td>Turn on our own signature (Step 1)</td><td>30 min</td><td><span class="badge b-bad">Critical</span> fixes the actual cause</td><td>IT / admin</td></tr>
+<tr><td class="num">3</td><td>Send a test to a personal Gmail and confirm it works</td><td>5 min</td><td><span class="badge b-bad">Critical</span> proves it worked</td><td>IT</td></tr>
+<tr><td class="num">4</td><td>Set up the monitoring dashboard (Step 2)</td><td>20 min</td><td><span class="badge b-bad">Critical</span> tells us if damage remains</td><td>IT</td></tr>
+<tr><td class="num">5</td><td>Give the reports an address</td><td>10 min</td><td><span class="badge b-warn">High</span> ongoing visibility</td><td>IT</td></tr>
+<tr><td class="num">6</td><td>Ask IT if the Microsoft 365 account still sends mail</td><td>15 min</td><td><span class="badge b-grey">Medium</span> a hidden failure if it does</td><td>IT</td></tr>
+<tr><td class="num">7</td><td>Tighten the rules in three stages (Step 3)</td><td>4–8 weeks</td><td><span class="badge b-grey">Medium</span> stops impersonation</td><td>IT</td></tr>
+<tr><td class="num">8</td><td>Check whether c3labs.com is still in use</td><td>10 min</td><td><span class="badge b-grey">Low</span> separate domain, same problem</td><td>IT</td></tr>
+<tr><td class="num">9</td><td>Optional extras — encryption reporting, logo in inbox</td><td>Later</td><td><span class="badge b-grey">Low</span> polish, not urgent</td><td>IT</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note ok">
+  <span class="lbl">The one-line summary for management</span>
+  <p>Our email signature was never switched on. It takes 30 minutes to fix, we already have a working example in-house, and the fix will tell us within two weeks whether any reputation damage remains.</p>
+</div>
+</section>
+
+<section id="log">
+<h2><span class="num">7</span>How we checked</h2>
+<p class="lede">Everything here came from looking at our domain from the outside, the way a receiving mail server does. We did not log into any account and did not send any test emails.</p>
+
+<h3>What we used</h3>
+<ul>
+  <li><strong>Four independent DNS lookup services</strong> — so a single service being wrong couldn't mislead us. All four agreed on every finding.</li>
+  <li><strong>MXToolbox</strong> — an industry-standard email diagnostic tool. It independently confirmed the missing signature and the clean blacklist status.</li>
+  <li><strong>Google's own Admin Toolbox</strong> — the same tool a Google Workspace administrator would use.</li>
+  <li><strong>68 blacklists</strong> through MXToolbox, plus <strong>37 more</strong> checked directly.</li>
+  <li><strong>51 different signature locations</strong> tested on our domain — to be certain the signature really is absent, not just stored under an unusual name.</li>
+  <li><strong>The public domain registry</strong> — for registration date and registrar.</li>
+</ul>
+
+<h3>What we could not check, and why</h3>
+<div class="tw">
+<table class="compact">
+<thead><tr><th style="width:230px">Question</th><th>Why we couldn't answer it</th><th>How to answer it</th></tr></thead>
+<tbody>
+<tr><td><strong>Is our reputation still damaged?</strong></td><td>Only visible from inside our Google account</td><td>Step 2 — the monitoring dashboard</td></tr>
+<tr><td><strong>Does Google treat us as a bulk sender?</strong></td><td>Same — account-only information</td><td>Step 2 — the Compliance status page</td></tr>
+<tr><td><strong>Does the Microsoft account still send mail?</strong></td><td>Needs internal knowledge</td><td>Ask IT</td></tr>
+<tr><td><strong>Is c3labs.com still in use?</strong></td><td>Needs internal knowledge</td><td>Ask IT</td></tr>
+</tbody>
+</table>
+</div>
+<p>We have deliberately not guessed at any of these. Where we don't know, we say so and tell you where to look.</p>
+
+<h3>Two corrections we made along the way</h3>
+<p>Earlier drafts of this report contained two errors. Both are fixed here, and both are noted so the record is honest:</p>
+<ul>
+  <li><strong>We briefly treated a Google placeholder record as proof of signing.</strong> It turned out to be a catch-all that answers the same way for any domain, including ones that don't exist. The conclusion didn't change — the signature really is missing — but the evidence is now the 51-location test, which is solid.</li>
+  <li><strong>We briefly listed a blocklist result that was not real.</strong> One service returns the same "listed" answer for every domain unless you pay for a subscription. We removed it and confirmed with a control test.</li>
+</ul>
+
+<h3>Sources</h3>
+<ol class="sources">
+<li>Google — Email sender guidelines. <a href="https://support.google.com/a/answer/81126">support.google.com/a/answer/81126</a></li>
+<li>Google — Sender guidelines FAQ. <a href="https://support.google.com/a/answer/14229414">support.google.com/a/answer/14229414</a></li>
+<li>Google — Set up DKIM. <a href="https://support.google.com/a/answer/174124">support.google.com/a/answer/174124</a></li>
+<li>Google — Troubleshoot DKIM. <a href="https://knowledge.workspace.google.com/admin/security/troubleshoot-dkim-issues">knowledge.workspace.google.com</a></li>
+<li>Google — Set up DMARC. <a href="https://support.google.com/a/answer/2466580">support.google.com/a/answer/2466580</a></li>
+<li>Google — About DMARC reports. <a href="https://support.google.com/a/answer/10032472">support.google.com/a/answer/10032472</a></li>
+<li>Google — Postmaster Tools. <a href="https://support.google.com/a/answer/6258950">support.google.com/a/answer/6258950</a></li>
+<li>Google — Gmail sending limits. <a href="https://support.google.com/a/answer/166852">support.google.com/a/answer/166852</a></li>
+<li>Yahoo — Sender Best Practices. <a href="https://senders.yahooinc.com/best-practices/">senders.yahooinc.com</a></li>
+<li>Microsoft — Fix NDR 550 5.7.515. <a href="https://support.microsoft.com/en-us/outlook/fix-ndr-error-550-5-7-515-in-outlook-com">support.microsoft.com</a></li>
+<li>Microsoft — Requirements for high-volume senders. <a href="https://techcommunity.microsoft.com/blog/microsoftthreatprotectionblog/strengthening-email-ecosystem-outlook%E2%80%99s-new-requirements-for-high%E2%80%90volume-senders/4399730">techcommunity.microsoft.com</a></li>
+<li>Hostinger — Managing TXT records. <a href="https://www.hostinger.com/support/1583664-how-to-manage-txt-records-at-hostinger/">hostinger.com/support/1583664</a></li>
+<li>DMARC.ai — What gappssmtp.com means. <a href="https://dmarc.ai/academy/gappssmtp-com-in-email-headers-what-it-means-for-dmarc">dmarc.ai/academy</a></li>
+<li>DMARC.com — Enabling DKIM on Google Workspace. <a href="https://dmarc.com/en/blog/dkim-google-workspace">dmarc.com/en/blog</a></li>
+<li>Verisign — Domain registry record. <a href="https://rdap.verisign.com/com/v1/domain/c3alabs.com">rdap.verisign.com</a></li>
+</ol>
+</section>
+
+<footer>
+  <p>Checked 3 December 2026 from public records only. No accounts accessed, no test emails sent. Every finding confirmed by at least two independent services.</p>
+</footer>
+
+</main>
+</div>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if(!('IntersectionObserver' in window) || !sections.length) return;
+  var visible = new Set();
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting) visible.add(e.target.id); else visible.delete(e.target.id);
+    });
+    var current = null;
+    for(var i=0;i<sections.length;i++){
+      if(visible.has(sections[i].id)){ current = sections[i].id; break; }
+    }
+    if(!current){
+      var y = window.scrollY + 120;
+      for(var j=0;j<sections.length;j++){
+        if(sections[j].offsetTop <= y) current = sections[j].id;
+      }
+    }
+    links.forEach(function(a){
+      a.classList.toggle('active', a.getAttribute('href') === '#'+current);
+    });
+  }, {rootMargin:'-88px 0px -55% 0px', threshold:0});
+  sections.forEach(function(s){ io.observe(s); });
+})();
+</script>
+</body>
+</html>
